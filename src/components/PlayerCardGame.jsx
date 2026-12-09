@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { seasonLabel } from '../data/players'
 import { ArrowRightIcon, CheckIcon, XIcon } from './Icons'
 import PlayerPortrait from './PlayerPortrait'
 
@@ -274,7 +275,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                 <article className="flashcard__face flashcard__face--front">
                   <div className="flashcard__top">
                     <span>PLAYER CARD / {String(index + 1).padStart(3, '0')}</span>
-                    <span>2024–25</span>
+                    <span>{seasonLabel}</span>
                   </div>
 
                   <span aria-hidden="true" className="flashcard__mark">?</span>

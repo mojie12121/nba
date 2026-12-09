@@ -11,7 +11,7 @@ import IndexRow from './components/IndexRow'
 import PlayerCardGame from './components/PlayerCardGame'
 import PlayerModal from './components/PlayerModal'
 import PlayerPortrait from './components/PlayerPortrait'
-import { players, sortOptions } from './data/players'
+import { players, seasonLabel, sortOptions } from './data/players'
 
 const FAVORITES_KEY = 'hardwood-favorites'
 
@@ -192,7 +192,7 @@ export default function App() {
         <div className="utility-bar">
           <span>第 01 卷 / 第 01 期</span>
           <span>独立篮球观察</span>
-          <span>2024–25 常规赛</span>
+          <span>{seasonLabel} 常规赛</span>
         </div>
 
         <div className="masthead__inner">
@@ -258,7 +258,7 @@ export default function App() {
             <section className="home-hero">
               <div className="cover__meta">
                 <span>硬木篮球志</span>
-                <span>第 01 期 / 2024–25</span>
+                <span>第 01 期 / {seasonLabel}</span>
                 <span>独立篮球观察</span>
               </div>
 
@@ -337,7 +337,7 @@ export default function App() {
 
                   <div className="home-hero__visual-label">
                     <span className="home-hero__visual-kicker">
-                      封面球员 / 2024–25
+                      封面球员 / {seasonLabel}
                     </span>
                     <strong>{featuredPlayer.name}</strong>
                     <span>{featuredPlayer.team} · {featuredPlayer.position}</span>
@@ -554,7 +554,7 @@ export default function App() {
                 <p>联盟数据榜</p>
                 <h2>本赛季的<br />数据答案。</h2>
               </div>
-              <span>2024–25 / 常规赛</span>
+              <span>{seasonLabel} / 常规赛</span>
             </div>
 
             <div className="leaders__grid">
@@ -611,7 +611,7 @@ export default function App() {
         <div className="footer__bottom">
           <span>非官方球迷项目 / 与 NBA 无隶属关系</span>
           <span>球员图片来源 NBA.com</span>
-          <span>© 2025 HARDWOOD</span>
+          <span>© 2026 HARDWOOD</span>
         </div>
       </footer>
 

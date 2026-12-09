@@ -824,6 +824,18 @@ const curatedPlayers = [
 
 const editorialById = new Map(curatedPlayers.map((player) => [player.id, player]))
 
+const latestSeasonYear =
+  Math.max(
+    0,
+    ...dataset.flatMap((player) =>
+      (player.seasons ?? []).map((row) => Number(row.season) || 0)
+    )
+  ) || 2026
+const nextSeasonYear = String((latestSeasonYear + 1) % 100).padStart(2, '0')
+
+// 数据来源的赛季字段使用起始年：2026 表示 2026–27。
+export const seasonLabel = `${latestSeasonYear}–${nextSeasonYear}`
+
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const round1 = (value) => Math.round(value * 10) / 10
 const num = (value) => (Number.isFinite(value) ? value : 0)
@@ -922,7 +934,7 @@ function makeBio(player) {
   }
 
   const parts = [
-    `2024–25 赛季为${player.team}出战 ${s.gp} 场，场均 ${s.min} 分钟，贡献 ${s.ppg} 分、${s.rpg} 篮板、${s.apg} 助攻。`,
+    `${seasonLabel} 赛季为${player.team}出战 ${s.gp} 场，场均 ${s.min} 分钟，贡献 ${s.ppg} 分、${s.rpg} 篮板、${s.apg} 助攻。`,
     `投篮命中率 ${s.fg}%，三分命中率 ${s.three}%，真实命中率 ${s.ts}%。`,
   ]
   if (c && c.gp) {
@@ -940,13 +952,29 @@ function makeCareerFacts(player) {
   return facts.length ? facts : ['暂无生涯数据']
 }
 
+function makeSeasonFacts(player) {
+  const s = player.stats
+  if (!s || !s.gp) return ['本赛季暂无出场数据']
+  return [
+    `${seasonLabel} 赛季 ${s.gp} 场`,
+    `场均 ${s.ppg} 分 / ${s.rpg} 篮板 / ${s.apg} 助攻`,
+    `真实命中率 ${s.ts}%`,
+  ]
+}
+
 export const players = dataset
   .map((raw) => {
     const editorial = editorialById.get(raw.id)
     const meta = teamMeta[raw.teamCode] ?? {}
     const s = raw.stats && raw.stats.gp ? raw.stats : null
     const seasonGames = (raw.seasons ?? []).reduce((sum, row) => sum + (row.gp || 0), 0)
-    const c = raw.career ? { ...raw.career, gp: raw.career.gp || seasonGames } : null
+    const playerLatestSeason = (raw.seasons ?? []).reduce(
+      (latest, row) => Math.max(latest, Number(row.season) || 0),
+      0
+    )
+    // 上游生涯表对部分现役球员停留在 2020–21，不能继续当作完整生涯使用。
+    const careerStale = Boolean(s && playerLatestSeason && playerLatestSeason < latestSeasonYear - 1)
+    const c = raw.career && !careerStale ? { ...raw.career, gp: raw.career.gp || seasonGames } : null
     const positionGroup = raw.positionGroup ?? '前锋'
 
     return {
@@ -969,7 +997,7 @@ export const players = dataset
       country: editorial?.country ?? null,
       school: raw.school ?? null,
       draft: raw.draft?.label ?? '落选秀',
-      experience: raw.experience ?? null,
+      experience: careerStale ? null : raw.experience ?? null,
       rating: makeRating(raw),
       accent: meta.accent ?? '#111111',
       secondary: meta.secondary ?? '#8A8A8A',
@@ -992,8 +1020,12 @@ export const players = dataset
       career: c,
       seasons: raw.seasons ?? [],
       skills: editorial?.skills ?? makeSkills(raw),
-      awards: editorial?.awards?.length ? editorial.awards : makeCareerFacts({ ...raw, career: c }),
-      awardsTitle: editorial?.awards?.length ? '生涯荣誉' : '生涯数据',
+      awards: editorial?.awards?.length
+        ? editorial.awards
+        : careerStale
+          ? makeSeasonFacts(raw)
+          : makeCareerFacts({ ...raw, career: c }),
+      awardsTitle: editorial?.awards?.length ? '生涯荣誉' : careerStale ? '本赛季数据' : '生涯数据',
       tagline: editorial?.tagline ?? makeTagline(raw),
       bio: editorial?.bio ?? makeBio({ ...raw, name: normalizeName(raw.name), career: c }),
       photo: raw.photo,

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { seasonLabel } from '../data/players'
 import { HeartIcon, XIcon } from './Icons'
 import PlayerPortrait from './PlayerPortrait'
 
@@ -173,7 +174,7 @@ export default function PlayerModal({ player, favorite, onFavorite, onClose }) {
                 </div>
                 <div>
                   <dt>球龄</dt>
-                  <dd>{player.experience}</dd>
+                  <dd>{player.experience || '—'}</dd>
                 </div>
               </dl>
             </section>
@@ -204,7 +205,7 @@ export default function PlayerModal({ player, favorite, onFavorite, onClose }) {
           </section>
 
           <p className="profile-footnote">
-            数据为 2024–25 NBA 常规赛统计，球员图片来源 NBA.com。
+            数据为 {seasonLabel} NBA 常规赛统计，球员图片来源 NBA.com。
           </p>
         </div>
       </article>
