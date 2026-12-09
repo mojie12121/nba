@@ -71,6 +71,74 @@ export function ChevronRightIcon(props) {
   )
 }
 
+export function HomeIcon(props) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M4 11.5 12 4l8 7.5M6.5 9.8V20h11V9.8"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </Icon>
+  )
+}
+
+export function GridIcon(props) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M4 4.5h6.5V11H4zM13.5 4.5H20V11h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"
+        stroke="currentColor"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </Icon>
+  )
+}
+
+export function CardsIcon(props) {
+  return (
+    <Icon {...props}>
+      <rect x="4" y="6.5" width="12" height="14.5" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M8.5 3.5h7A2.5 2.5 0 0 1 18 6v9.5"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.8"
+      />
+    </Icon>
+  )
+}
+
+export function SunIcon(props) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17m10-10 1.4-1.4"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.8"
+      />
+    </Icon>
+  )
+}
+
+export function MoonIcon(props) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"
+        stroke="currentColor"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </Icon>
+  )
+}
+
 export function XIcon(props) {
   return (
     <Icon {...props}>

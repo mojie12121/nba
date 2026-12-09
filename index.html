@@ -7,9 +7,17 @@
       name="description"
       content="HARDWOOD NBA 球员资料库 — 探索球星档案、赛季数据与高光时刻。"
     />
-    <meta name="theme-color" content="#0d0e0c" />
+    <meta name="theme-color" content="#f4f2ec" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>HARDWOOD — NBA 球员资料库</title>
+    <script>
+      // 默认浅色；只有用户手动切到深色才在首屏前恢复
+      try {
+        if (localStorage.getItem('hardwood-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -55,25 +55,27 @@ export default function PlayerModal({ player, favorite, onFavorite, onClose }) {
       }}
       role="dialog"
     >
-      <article className="profile-modal">
+      <article className="profile-modal" style={{ '--team': player.accent }}>
         <button
           aria-label="关闭球员档案"
           className="profile-close"
           onClick={onClose}
           type="button"
         >
-          <XIcon size={20} />
+          <XIcon size={18} />
         </button>
 
         <aside className="profile-media">
           <div className="profile-media__top">
-            <span>球员档案</span>
-            <span>{player.teamCode} / {player.jersey} 号</span>
+            <span>PLAYER PROFILE</span>
+            <span>
+              {player.teamCode} / {player.jersey} 号
+            </span>
           </div>
-          <PlayerPortrait className="profile-media__photo" eager player={player} />
           <span aria-hidden="true" className="profile-media__number">
             {String(player.jersey).padStart(2, '0')}
           </span>
+          <PlayerPortrait className="profile-media__photo" eager player={player} />
           <div className="profile-media__footer">
             <span>{player.team}</span>
             <span>图片来源 / NBA.com</span>
@@ -82,7 +84,9 @@ export default function PlayerModal({ player, favorite, onFavorite, onClose }) {
 
         <div className="profile-content">
           <div className="profile-content__top">
-            <span className="red-label">球员档案 / {player.position}</span>
+            <span className="eyebrow">
+              {player.teamCode} · {player.position} · {player.jersey} 号
+            </span>
             <button
               aria-pressed={favorite}
               className={`profile-save ${favorite ? 'is-saved' : ''}`}
@@ -94,7 +98,7 @@ export default function PlayerModal({ player, favorite, onFavorite, onClose }) {
             </button>
           </div>
 
-          <h2 id="profile-title">
+          <h2 className="profile-title" id="profile-title">
             {longName ? (
               <>
                 {nameParts[0]}·<br />
@@ -105,7 +109,7 @@ export default function PlayerModal({ player, favorite, onFavorite, onClose }) {
             )}
           </h2>
           <p className="profile-cn-name">
-            {player.enName}
+            <span className="profile-cn-name__en">{player.enName}</span>
             <span>{player.team}</span>
             <span>{player.teamEn}</span>
             <span>{player.position}</span>
@@ -114,7 +118,7 @@ export default function PlayerModal({ player, favorite, onFavorite, onClose }) {
           <blockquote className="profile-quote">{player.tagline}</blockquote>
           <p className="profile-bio">{player.bio}</p>
 
-          <div className="profile-stat-table">
+          <div className="profile-stats">
             <div>
               <span>场均得分</span>
               <StatValue gp={player.stats.gp} value={player.stats.ppg} />

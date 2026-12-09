@@ -127,10 +127,10 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
   }, [finished, flipped, current])
 
   return (
-    <section className="cards-page page-view" id="cards">
+    <section className="cards-page page-view">
       <div className="cards-head">
         <div>
-          <p className="red-label">球员卡 / PLAYER CARDS</p>
+          <p className="eyebrow">球员卡 / PLAYER CARDS</p>
           <h2>你认识他吗？</h2>
         </div>
         <p className="cards-head__desc">
@@ -147,8 +147,23 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
               {String(done).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </strong>
           </div>
-          <div className="cards-progress__bar">
-            <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+          <div
+            aria-label="本轮进度"
+            aria-valuemax={total}
+            aria-valuemin={0}
+            aria-valuenow={done}
+            className="cards-progress__bar"
+            role="progressbar"
+            style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
+          >
+            {deck.map((card, position) => (
+              <i
+                className={
+                  position < done ? 'is-done' : position === index ? 'is-current' : ''
+                }
+                key={card.id}
+              />
+            ))}
           </div>
         </div>
 
@@ -190,7 +205,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
         {finished ? (
           <div className="cards-summary">
             <div className="cards-summary__head">
-              <span className="red-label">本轮完成 / ROUND {String(round).padStart(2, '0')}</span>
+              <span className="eyebrow">本轮完成 / ROUND {String(round).padStart(2, '0')}</span>
               <h3>
                 {accuracy >= 80
                   ? '记得很牢。'
@@ -224,6 +239,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                       className={missed ? 'is-missed' : ''}
                       key={player.id}
                       onClick={() => onOpenPlayer?.(player)}
+                      style={{ '--team': player.accent }}
                       type="button"
                     >
                       <span className="cards-summary__portrait">
@@ -268,7 +284,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                 if (!flipped) setFlipped(true)
               }}
               role="button"
-              style={{ '--card-accent': current.accent }}
+              style={{ '--team': current.accent }}
               tabIndex="0"
             >
               <div className="flashcard__inner">
@@ -316,7 +332,6 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                       </div>
                     )}
 
-                    <span className="flashcard__flip-note">点击卡片翻面</span>
                   </div>
                 </article>
 
@@ -327,7 +342,10 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                   </div>
 
                   <div className="flashcard__back-head">
-                    <div>
+                    <span className="flashcard__back-photo">
+                      <PlayerPortrait player={current} />
+                    </span>
+                    <div className="flashcard__back-title">
                       <span className="flashcard__kicker">ANSWER</span>
                       <h3>{current.name}</h3>
                       <p>{current.enName}</p>
@@ -357,7 +375,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                       <strong>{stat(current.stats.per, current.stats.gp)}</strong>
                     </div>
                     <div>
-                      <span>真实命中率</span>
+                      <span>真实命中</span>
                       <strong>{stat(current.stats.ts, current.stats.gp)}</strong>
                     </div>
                   </div>

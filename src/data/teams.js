@@ -3,7 +3,8 @@
 export const teamMeta = {
   ATL: { en: 'Atlanta Hawks', accent: '#E03A3E', secondary: '#C1D32F' },
   BOS: { en: 'Boston Celtics', accent: '#007A33', secondary: '#BA9653' },
-  BKN: { en: 'Brooklyn Nets', accent: '#000000', secondary: '#C4CED4' },
+  // 深色主题下纯黑主色不可见，篮网改用银灰作为主色。
+  BKN: { en: 'Brooklyn Nets', accent: '#C4CED4', secondary: '#000000' },
   CHA: { en: 'Charlotte Hornets', accent: '#1D1160', secondary: '#00788C' },
   CHI: { en: 'Chicago Bulls', accent: '#CE1141', secondary: '#000000' },
   CLE: { en: 'Cleveland Cavaliers', accent: '#860038', secondary: '#FDBB30' },
