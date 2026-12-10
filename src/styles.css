@@ -5281,6 +5281,7 @@ main {
 
   .profile-page .profile-modal {
     align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
     height: min(860px, calc(100vh - var(--nav-h) - 110px));
     min-height: 0;
     overflow: hidden;
