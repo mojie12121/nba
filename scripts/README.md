@@ -105,6 +105,6 @@ NBA ID 匹配：英文名归一化（去变音符号/标点/后缀）后比对�
 
 - `fetch-photos.mjs` 必须用 curl 下载：Node 原生 `fetch` 会被 CDN 的 WAF 拦（TLS 指纹），curl 正常。
 - `optimize-photos.mjs` 使用 `sharp`，首次需要 `npm install`；生成结果会入库，构建时只复制 WebP。
-- `verify-data.mjs` 会检查每个球员的 260 / 640 头像，以及 `photoLarge` 球员的 1040 头像。
+- `verify-data.mjs` 会检查每个球员的 260 / 640 / 1040 头像。
 - 抓取遵守上游 `robots.txt`：`Crawl-delay: 5`，禁 `/api/`、`/pcmapi/`、`/search`、`/ajax/`、`/*_*.html$`。
 - 只取公开事实数据（身高、体重、生日、选秀、场均数据），不抓简介正文与图片。

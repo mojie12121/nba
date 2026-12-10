@@ -5,7 +5,7 @@ export default function PlayerPortrait({ player, className = '', eager = false, 
   const srcSet = [
     `${BASE}players/260/${player.nbaId}.webp 260w`,
     `${BASE}players/640/${player.nbaId}.webp 640w`,
-    ...(player.photoLarge ? [`${BASE}players/1040/${player.nbaId}.webp 1040w`] : []),
+    `${BASE}players/1040/${player.nbaId}.webp 1040w`,
   ].join(', ')
 
   return (

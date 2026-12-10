@@ -16,8 +16,8 @@ const budgets = {
   jsBrotli: 130 * KB,
   cssRaw: 90 * KB,
   cssBrotli: 18 * KB,
-  images: 30 * MB,
-  total: 36 * MB,
+  images: 45 * MB,
+  total: 50 * MB,
 };
 
 if (!fs.existsSync(DIST)) {

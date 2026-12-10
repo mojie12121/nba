@@ -73,7 +73,6 @@ for (const id of fileIds) {
 
 for (const player of index) {
   for (const size of meta.photoSizes ?? []) {
-    if (size === 1040 && !player.photoLarge) continue;
     const file = path.join(PHOTOS, String(size), `${player.nbaId}.webp`);
     if (!fs.existsSync(file)) fail(`缺少头像 ${size}/${player.nbaId}.webp（${player.name}）`);
   }

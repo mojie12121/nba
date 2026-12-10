@@ -2,7 +2,6 @@
 // 把 data/photos/*.png 转成 WebP 多尺寸 → data/photos/opt/{size}/
 //
 // 用法：node scripts/optimize-photos.mjs [--force]
-// 先运行 node scripts/build-data.mjs，脚本会读取 data/index.json 判断哪些球员需要 1040 大图。
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -17,9 +16,6 @@ const FORCE = process.argv.includes('--force');
 const CONCURRENCY = 8;
 const BASE_SIZES = [260, 640];
 const LARGE_SIZE = 1040;
-
-const index = JSON.parse(await fs.readFile(path.join(ROOT, 'data/index.json'), 'utf8').catch(() => '[]'));
-const largeIds = new Set(index.filter((player) => player.photoLarge).map((player) => String(player.nbaId)));
 
 const files = (await fs.readdir(SRC)).filter((file) => file.endsWith('.png'));
 if (!files.length) {
@@ -39,7 +35,7 @@ const t0 = Date.now();
 
 async function processFile(file) {
   const id = path.basename(file, '.png');
-  const sizes = [...BASE_SIZES, ...(largeIds.has(id) ? [LARGE_SIZE] : [])];
+  const sizes = [...BASE_SIZES, LARGE_SIZE];
   for (const size of sizes) {
     const target = path.join(OUT, String(size), `${id}.webp`);
     if (!FORCE) {

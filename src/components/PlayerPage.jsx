@@ -340,11 +340,12 @@ export default function PlayerPage({ id, favorite, onFavorite }) {
           <span aria-hidden="true" className="profile-media__number">
             {String(player.jersey).padStart(2, '0')}
           </span>
+          {/* 桌面海报会按高度裁切，sizes 指向 1040 档源图，避免浏览器选到 640 */}
           <PlayerPortrait
             className="profile-media__photo"
             eager
             player={player}
-            sizes="(max-width: 980px) 82vw, 440px"
+            sizes="(max-width: 980px) 360px, 1080px"
           />
           <div className="profile-media__footer">
             <span>{player.team}</span>
