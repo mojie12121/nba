@@ -32,7 +32,7 @@ function TeamCard({ team, players }) {
           <span className="team-card__conference">{team.conference}</span>
         </span>
         <span className="team-card__logo">
-          <img alt="" height="40" loading="lazy" src={`${LOGO_BASE}logos/${team.code}.svg`} width="40" />
+          <img alt="" height="80" loading="lazy" src={`${LOGO_BASE}logos/${team.code}.svg`} width="80" />
         </span>
       </span>
       <span className="team-card__name">

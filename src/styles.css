@@ -4605,12 +4605,12 @@ main {
 .team-card__logo {
   display: grid;
   flex-shrink: 0;
-  width: 54px;
-  height: 54px;
+  width: 80px;
+  height: 80px;
   padding: 8px;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: #f7f5f0;
 }
 
