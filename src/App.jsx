@@ -16,9 +16,11 @@ import {
 } from './components/Icons'
 import IndexRow from './components/IndexRow'
 import PlayerCardGame from './components/PlayerCardGame'
-import PlayerModal from './components/PlayerModal'
+import PlayerPage from './components/PlayerPage'
 import PlayerPortrait from './components/PlayerPortrait'
-import { players, seasonLabel, sortOptions } from './data/players'
+import { displayStat, sortPlayers } from './data/format'
+import { dataMeta, loadCards, loadIndex, seasonLabel, sortOptions } from './data/players'
+import { useAsync } from './data/useAsync'
 
 const FAVORITES_KEY = 'hardwood-favorites'
 const THEME_KEY = 'hardwood-theme'
@@ -58,36 +60,63 @@ const navItems = [
   { href: '#cards', route: 'cards', label: '球员卡', short: '球员卡', Icon: CardsIcon },
 ]
 
-const tocItems = [
-  {
-    href: '#index',
-    number: '01',
-    title: '球员索引',
-    description: `${players.length} 位球员的赛季数据、场上位置与完整个人档案。`,
-    Icon: GridIcon,
-  },
-  {
-    href: '#leaders',
-    number: '02',
-    title: '联盟数据榜',
-    description: '得分、篮板与助攻三项核心数据的赛季领跑者。',
-    Icon: TrophyIcon,
-  },
-  {
-    href: '#cards',
-    number: '03',
-    title: '球员卡自测',
-    description: '只看头像，翻面核对资料，用 10 张卡测试你的球员知识。',
-    Icon: CardsIcon,
-  },
-  {
-    href: '#about',
-    number: '04',
-    title: '关于本刊',
-    description: '项目定位、数据说明与图片来源。',
-    Icon: BasketballIcon,
-  },
-]
+function makeTocItems(playerCount) {
+  return [
+    {
+      href: '#index',
+      number: '01',
+      title: '球员索引',
+      description: `${playerCount} 位球员的赛季数据、场上位置与完整个人档案。`,
+      Icon: GridIcon,
+    },
+    {
+      href: '#leaders',
+      number: '02',
+      title: '联盟数据榜',
+      description: '得分、篮板与助攻三项核心数据的赛季领跑者。',
+      Icon: TrophyIcon,
+    },
+    {
+      href: '#cards',
+      number: '03',
+      title: '球员卡自测',
+      description: '只看头像，翻面核对资料，用 10 张卡测试你的球员知识。',
+      Icon: CardsIcon,
+    },
+    {
+      href: '#about',
+      number: '04',
+      title: '关于本刊',
+      description: '项目定位、数据说明与图片来源。',
+      Icon: BasketballIcon,
+    },
+  ]
+}
+
+const routeTitles = {
+  home: 'HARDWOOD — NBA 球员资料库',
+  index: '球员索引 | HARDWOOD',
+  leaders: '联盟数据榜 | HARDWOOD',
+  cards: '球员卡自测 | HARDWOOD',
+}
+
+function formatDate(value) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
+}
+
+function parseRoute() {
+  const raw = window.location.hash.replace(/^#\/?/, '')
+  const [head, ...rest] = raw.split('/')
+  if (head === 'player' && rest.length) {
+    return { name: 'player', id: decodeURIComponent(rest.join('/')) }
+  }
+  if (head === 'index' || head === 'leaders' || head === 'cards') return { name: head }
+  if (head === 'about') return { name: 'home', anchor: 'about' }
+  return { name: 'home' }
+}
 
 function readFavorites() {
   try {
@@ -98,17 +127,19 @@ function readFavorites() {
   }
 }
 
-// 默认浅色主题，只有用户手动切到深色才记住。
+// 有手动选择时以选择为准，否则跟随系统主题。
 function readTheme() {
   try {
-    return window.localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
+    const saved = window.localStorage.getItem(THEME_KEY)
+    if (saved === 'dark' || saved === 'light') return saved
   } catch {
-    return 'light'
+    // Storage can be unavailable in private contexts.
   }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
 function showStat(player, key) {
-  return player.stats.gp > 0 ? player.stats[key].toFixed(1) : '—'
+  return displayStat(player, key)
 }
 
 function CourtLines() {
@@ -126,22 +157,75 @@ function CourtLines() {
   )
 }
 
+function DataLoading({ label = '正在加载球员数据' }) {
+  return (
+    <section aria-busy="true" className="data-state page-view">
+      <div className="data-state__head">
+        <span className="eyebrow">LOADING</span>
+        <h1>{label}</h1>
+      </div>
+      <div className="data-state__skeleton">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+    </section>
+  )
+}
+
+function DataError({ error, onRetry }) {
+  return (
+    <section className="data-state page-view">
+      <div className="data-error" role="alert">
+        <span>DATA UNAVAILABLE</span>
+        <h1>数据没有加载成功。</h1>
+        <p>{error?.message ?? '请检查网络后重试。'}</p>
+        <div className="data-error__actions">
+          <button className="btn btn--primary" onClick={onRetry} type="button">
+            重新加载
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CardsRoute({ onOpenPlayer }) {
+  const { status, data, error, reload } = useAsync(loadCards, [])
+  if (status === 'loading' || status === 'refreshing') return <DataLoading label="正在加载球员卡" />
+  if (status === 'error' || !data) return <DataError error={error} onRetry={reload} />
+  return <PlayerCardGame onOpenPlayer={onOpenPlayer} players={data} />
+}
+
 export default function App() {
   const [query, setQuery] = useState('')
   const [position, setPosition] = useState('全部')
+  const [teamFilter, setTeamFilter] = useState('全部')
+  const [conference, setConference] = useState('全部')
   const [sortBy, setSortBy] = useState('rating')
   const [favorites, setFavorites] = useState(readFavorites)
   const [theme, setTheme] = useState(readTheme)
-  const [selectedPlayer, setSelectedPlayer] = useState(null)
-  const [route, setRoute] = useState(() => {
-    const hash = window.location.hash.replace('#', '')
-    return hash === 'index' || hash === 'leaders' || hash === 'cards' ? hash : 'home'
-  })
+  const [route, setRoute] = useState(parseRoute)
   const [focusPending, setFocusPending] = useState(false)
   const searchRef = useRef(null)
+  const { status, data: playerIndex, error, reload } = useAsync(loadIndex, [])
 
+  const players = playerIndex ?? []
   const favoriteSet = useMemo(() => new Set(favorites), [favorites])
-  const featuredPlayer = players[0]
+  const featuredPlayer = players[0] ?? null
+  const activeRoute = route.name === 'player' ? 'index' : route.name
+
+  const teamOptions = useMemo(() => {
+    const map = new Map()
+    for (const player of players) {
+      if (player.teamCode) map.set(player.teamCode, { code: player.teamCode, name: player.team })
+    }
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh'))
+  }, [players])
+
+  const tocItems = useMemo(() => makeTocItems(players.length), [players.length])
 
   const filteredPlayers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -150,6 +234,8 @@ export default function App() {
         position === '全部' ||
         (position === '已收藏' && favoriteSet.has(player.id)) ||
         player.positionGroup === position
+      const matchesTeam = teamFilter === '全部' || player.teamCode === teamFilter
+      const matchesConference = conference === '全部' || player.conference === conference
       const haystack = [
         player.name,
         player.enName,
@@ -162,14 +248,16 @@ export default function App() {
         .join(' ')
         .toLowerCase()
 
-      return matchesPosition && (!normalizedQuery || haystack.includes(normalizedQuery))
+      return (
+        matchesPosition &&
+        matchesTeam &&
+        matchesConference &&
+        (!normalizedQuery || haystack.includes(normalizedQuery))
+      )
     })
 
-    return result.sort((a, b) => {
-      if (sortBy === 'rating') return b.rating - a.rating
-      return b.stats[sortBy] - a.stats[sortBy]
-    })
-  }, [favoriteSet, position, query, sortBy])
+    return sortPlayers(result, sortBy)
+  }, [conference, favoriteSet, players, position, query, sortBy, teamFilter])
 
   const leaders = useMemo(
     () =>
@@ -182,7 +270,7 @@ export default function App() {
             .slice(0, 5),
         ]),
       ),
-    [],
+    [players],
   )
 
   useEffect(() => {
@@ -207,33 +295,42 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
-    const handleRouteChange = () => {
-      const hash = window.location.hash.replace('#', '')
-      setRoute(hash === 'index' || hash === 'leaders' || hash === 'cards' ? hash : 'home')
-    }
+    const handleRouteChange = () => setRoute(parseRoute())
 
     window.addEventListener('hashchange', handleRouteChange)
     return () => window.removeEventListener('hashchange', handleRouteChange)
   }, [])
 
   useEffect(() => {
-    if (route === 'home' && window.location.hash === '#about') {
+    if (route.name === 'home' && route.anchor === 'about') {
       window.setTimeout(() => {
         document.getElementById('about')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 0)
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
-  }, [route])
+
+    if (route.name !== 'player') {
+      document.title = routeTitles[route.name] ?? routeTitles.home
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute(
+          'content',
+          route.name === 'index'
+            ? `${players.length} 位球员的赛季数据、球队、位置与完整球员档案。`
+            : 'HARDWOOD NBA 球员资料库 — 探索球星档案、赛季数据与高光时刻。'
+        )
+    }
+  }, [players.length, route])
 
   useEffect(() => {
-    if (route === 'index' && focusPending) {
+    if (route.name === 'index' && focusPending) {
       window.setTimeout(() => {
         searchRef.current?.focus()
         setFocusPending(false)
       }, 100)
     }
-  }, [route, focusPending])
+  }, [route.name, focusPending])
 
   useEffect(() => {
     const handleShortcut = (event) => {
@@ -252,7 +349,7 @@ export default function App() {
   }, [])
 
   function focusSearch() {
-    if (route !== 'index') {
+    if (route.name !== 'index') {
       setFocusPending(true)
       window.location.hash = 'index'
       return
@@ -270,7 +367,9 @@ export default function App() {
   function showSaved() {
     setQuery('')
     setPosition('已收藏')
-    if (route !== 'index') {
+    setTeamFilter('全部')
+    setConference('全部')
+    if (route.name !== 'index') {
       window.location.hash = 'index'
     }
   }
@@ -278,24 +377,34 @@ export default function App() {
   function resetFilters() {
     setQuery('')
     setPosition('全部')
+    setTeamFilter('全部')
+    setConference('全部')
     setSortBy('rating')
+  }
+
+  function openPlayer(player) {
+    if (!player) return
+    window.location.hash = `player/${player.id}`
   }
 
   // 已在当前栏目时再次点击导航：回到页面顶部。
   function handleNavClick(event, item) {
-    if (item.route !== route) return
+    if (item.route !== activeRoute || route.name === 'player') return
     event.preventDefault()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function handleAboutClick(event) {
-    if (window.location.hash !== '#about') return
+    if (route.name !== 'home' || route.anchor !== 'about') return
     event.preventDefault()
     document.getElementById('about')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
     <div className="site">
+      <a className="skip-link" href="#index">
+        跳到球员索引
+      </a>
       <header className="masthead">
         <div className="masthead__inner">
           <a aria-label="HARDWOOD 首页" className="brand" href="#top">
@@ -311,7 +420,7 @@ export default function App() {
           <nav aria-label="主导航" className="masthead__nav">
             {navItems.map((item) => (
               <a
-                aria-current={route === item.route ? 'page' : undefined}
+                aria-current={activeRoute === item.route ? 'page' : undefined}
                 href={item.href}
                 key={item.route}
                 onClick={(event) => handleNavClick(event, item)}
@@ -358,7 +467,13 @@ export default function App() {
       </header>
 
       <main id="top">
-        {route === 'home' && (
+        {route.name !== 'player' && status === 'loading' && !players.length ? (
+          <DataLoading />
+        ) : route.name !== 'player' && status === 'error' ? (
+          <DataError error={error} onRetry={reload} />
+        ) : (
+          <>
+        {route.name === 'home' && (
           <>
             <section className="hero">
               <CourtLines />
@@ -406,7 +521,7 @@ export default function App() {
                     </div>
                     <div>
                       <dt>支球队</dt>
-                      <dd>30</dd>
+                      <dd>{new Set(players.map((player) => player.teamCode)).size}</dd>
                     </div>
                     <div>
                       <dt>数据维度</dt>
@@ -415,19 +530,11 @@ export default function App() {
                   </dl>
                 </div>
 
-                <div
+                <a
                   aria-label={`查看封面球员 ${featuredPlayer.name} 的档案`}
                   className="cover"
-                  onClick={() => setSelectedPlayer(featuredPlayer)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      setSelectedPlayer(featuredPlayer)
-                    }
-                  }}
-                  role="button"
+                  href={`#player/${featuredPlayer.id}`}
                   style={{ '--team': featuredPlayer.accent }}
-                  tabIndex="0"
                 >
                   <div className="cover__top">
                     <span>COVER / 01</span>
@@ -440,7 +547,12 @@ export default function App() {
                   <span aria-hidden="true" className="cover__number">
                     {String(featuredPlayer.jersey).padStart(2, '0')}
                   </span>
-                  <PlayerPortrait className="cover__photo" eager player={featuredPlayer} />
+                  <PlayerPortrait
+                    className="cover__photo"
+                    eager
+                    player={featuredPlayer}
+                    sizes="(max-width: 980px) 82vw, 520px"
+                  />
 
                   <div className="cover__info">
                     <span className="cover__kicker">封面球员 / {seasonLabel}</span>
@@ -464,7 +576,7 @@ export default function App() {
                       </div>
                     </dl>
                   </div>
-                </div>
+                </a>
               </div>
             </section>
 
@@ -484,15 +596,14 @@ export default function App() {
                 {leaderCategories.map((category) => {
                   const player = leaders[category.key][0]
                   return (
-                    <button
+                    <a
                       className="leader-card"
+                      href={`#player/${player.id}`}
                       key={category.key}
-                      onClick={() => setSelectedPlayer(player)}
                       style={{ '--team': player.accent }}
-                      type="button"
                     >
                       <span className="leader-card__photo">
-                        <PlayerPortrait player={player} />
+                        <PlayerPortrait player={player} sizes="64px" />
                       </span>
                       <span className="leader-card__body">
                         <span className="leader-card__label">{category.label}王</span>
@@ -502,10 +613,10 @@ export default function App() {
                         </small>
                       </span>
                       <span className="leader-card__value">
-                        <b>{player.stats[category.key].toFixed(1)}</b>
+                        <b>{displayStat(player, category.key)}</b>
                         <small>{category.unit}</small>
                       </span>
-                    </button>
+                    </a>
                   )
                 })}
               </div>
@@ -545,7 +656,7 @@ export default function App() {
           </>
         )}
 
-        {route === 'index' && (
+        {route.name === 'index' && (
           <section className="index page-view">
             <header className="page-head">
               <div>
@@ -555,7 +666,7 @@ export default function App() {
               <div className="page-head__aside">
                 <p>
                   按综合评分收录全部球员。可用中文名、英文名、球队或昵称搜索，
-                  点击任意一行打开完整球员档案。
+                  点击任意一行打开完整球员档案。综合评分为站内派生指标，不是官方评级。
                 </p>
                 <span className="page-head__count">
                   <b>{filteredPlayers.length}</b> / {players.length} 位
@@ -602,6 +713,35 @@ export default function App() {
                   </label>
 
                   <label className="sort">
+                    <span>球队</span>
+                    <select
+                      aria-label="按球队筛选"
+                      onChange={(event) => setTeamFilter(event.target.value)}
+                      value={teamFilter}
+                    >
+                      <option value="全部">全部球队</option>
+                      {teamOptions.map((team) => (
+                        <option key={team.code} value={team.code}>
+                          {team.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="sort">
+                    <span>分区</span>
+                    <select
+                      aria-label="按分区筛选"
+                      onChange={(event) => setConference(event.target.value)}
+                      value={conference}
+                    >
+                      <option value="全部">东 / 西部</option>
+                      <option value="东部">东部</option>
+                      <option value="西部">西部</option>
+                    </select>
+                  </label>
+
+                  <label className="sort">
                     <span>排序</span>
                     <select
                       aria-label="球员排序方式"
@@ -639,7 +779,7 @@ export default function App() {
               </div>
             </div>
 
-            {(query || position !== '全部') && (
+            {(query || position !== '全部' || teamFilter !== '全部' || conference !== '全部') && (
               <div className="active-filters">
                 <span>当前筛选</span>
                 {query && (
@@ -651,6 +791,18 @@ export default function App() {
                 {position !== '全部' && (
                   <button onClick={() => setPosition('全部')} type="button">
                     {filters.find((filter) => filter.id === position)?.label}
+                    <XIcon size={12} />
+                  </button>
+                )}
+                {teamFilter !== '全部' && (
+                  <button onClick={() => setTeamFilter('全部')} type="button">
+                    {teamOptions.find((team) => team.code === teamFilter)?.name ?? teamFilter}
+                    <XIcon size={12} />
+                  </button>
+                )}
+                {conference !== '全部' && (
+                  <button onClick={() => setConference('全部')} type="button">
+                    {conference}
                     <XIcon size={12} />
                   </button>
                 )}
@@ -671,7 +823,6 @@ export default function App() {
                     favorite={favoriteSet.has(player.id)}
                     key={player.id}
                     onFavorite={toggleFavorite}
-                    onOpen={setSelectedPlayer}
                     player={player}
                     rank={index + 1}
                     sortBy={sortBy}
@@ -692,11 +843,17 @@ export default function App() {
           </section>
         )}
 
-        {route === 'cards' && (
-          <PlayerCardGame onOpenPlayer={setSelectedPlayer} players={players} />
+        {route.name === 'player' && (
+          <PlayerPage
+            favorite={favoriteSet.has(route.id)}
+            id={route.id}
+            onFavorite={toggleFavorite}
+          />
         )}
 
-        {route === 'leaders' && (
+        {route.name === 'cards' && <CardsRoute onOpenPlayer={openPlayer} />}
+
+        {route.name === 'leaders' && (
           <section className="leaders page-view">
             <header className="page-head">
               <div>
@@ -721,20 +878,19 @@ export default function App() {
                       <span>{category.unit}数据</span>
                     </header>
 
-                    <button
+                    <a
                       className="board__top"
-                      onClick={() => setSelectedPlayer(first)}
+                      href={`#player/${first.id}`}
                       style={{ '--team': first.accent }}
-                      type="button"
                     >
                       <span aria-hidden="true" className="board__rank">
                         01
                       </span>
                       <span className="board__photo">
-                        <PlayerPortrait player={first} />
+                        <PlayerPortrait player={first} sizes="96px" />
                       </span>
                       <span className="board__value">
-                        <b>{first.stats[category.key].toFixed(1)}</b>
+                        <b>{displayStat(first, category.key)}</b>
                         <small>{category.label}</small>
                       </span>
                       <span className="board__name">
@@ -743,20 +899,19 @@ export default function App() {
                           {first.team} · {first.teamCode}
                         </small>
                       </span>
-                    </button>
+                    </a>
 
                     <ol className="board__list">
                       {rest.map((player, index) => (
                         <li key={player.id}>
-                          <button
+                          <a
                             className="board__row"
-                            onClick={() => setSelectedPlayer(player)}
+                            href={`#player/${player.id}`}
                             style={{ '--team': player.accent }}
-                            type="button"
                           >
                             <span className="board__row-rank">0{index + 2}</span>
                             <span className="board__row-photo">
-                              <PlayerPortrait player={player} />
+                              <PlayerPortrait player={player} sizes="48px" />
                             </span>
                             <span className="board__row-name">
                               <strong>{player.name}</strong>
@@ -765,9 +920,9 @@ export default function App() {
                               </small>
                             </span>
                             <strong className="board__row-value">
-                              {player.stats[category.key].toFixed(1)}
+                              {displayStat(player, category.key)}
                             </strong>
-                          </button>
+                          </a>
                         </li>
                       ))}
                     </ol>
@@ -776,6 +931,8 @@ export default function App() {
               })}
             </div>
           </section>
+        )}
+          </>
         )}
       </main>
 
@@ -792,11 +949,18 @@ export default function App() {
           <dl className="footer__colophon">
             <div>
               <dt>数据</dt>
-              <dd>虎扑 / 2026-12-08 抓取</dd>
+              <dd>
+                虎扑 / {formatDate(dataMeta.sourceUpdatedAt ?? dataMeta.generatedAt)} 抓取 ·{' '}
+                {dataMeta.players} 人
+              </dd>
+            </div>
+            <div>
+              <dt>生成</dt>
+              <dd>{formatDate(dataMeta.generatedAt)} · {seasonLabel}</dd>
             </div>
             <div>
               <dt>图片</dt>
-              <dd>NBA.com 官方头像</dd>
+              <dd>NBA.com 官方头像 / WebP 多尺寸</dd>
             </div>
             <div>
               <dt>声明</dt>
@@ -831,7 +995,7 @@ export default function App() {
           const { Icon } = item
           return (
             <a
-              aria-current={route === item.route ? 'page' : undefined}
+              aria-current={activeRoute === item.route ? 'page' : undefined}
               href={item.href}
               key={item.route}
               onClick={(event) => handleNavClick(event, item)}
@@ -843,12 +1007,6 @@ export default function App() {
         })}
       </nav>
 
-      <PlayerModal
-        favorite={selectedPlayer ? favoriteSet.has(selectedPlayer.id) : false}
-        onClose={() => setSelectedPlayer(null)}
-        onFavorite={toggleFavorite}
-        player={selectedPlayer}
-      />
     </div>
   )
 }

@@ -8,12 +8,22 @@
       content="HARDWOOD NBA 球员资料库 — 探索球星档案、赛季数据与高光时刻。"
     />
     <meta name="theme-color" content="#f4f2ec" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HARDWOOD" />
+    <meta property="og:title" content="HARDWOOD — NBA 球员资料库" />
+    <meta
+      property="og:description"
+      content="一份关于球员、球队与比赛方式的独立篮球档案。"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>HARDWOOD — NBA 球员资料库</title>
     <script>
-      // 默认浅色；只有用户手动切到深色才在首屏前恢复
+      // 有手动选择时以选择为准，否则跟随系统主题。
       try {
-        if (localStorage.getItem('hardwood-theme') === 'dark') {
+        var saved = localStorage.getItem('hardwood-theme')
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.dataset.theme = 'dark'
         }
       } catch (e) {}
@@ -21,6 +31,11 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="padding: 32px; font-family: sans-serif; line-height: 1.7">
+        HARDWOOD 需要启用 JavaScript 才能加载球员数据与档案。
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

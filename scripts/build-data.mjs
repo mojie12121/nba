@@ -9,6 +9,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeSeasonRow } from './lib.mjs';
+import { teamMeta } from '../src/data/teams.js';
+import {
+  DISPLAY_SCHEMA_VERSION,
+  PHOTO_SIZES,
+  shapePlayers,
+  toCardEntry,
+  toIndexEntry,
+} from '../src/data/shape-players.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -37,17 +45,22 @@ const teamsRaw = JSON.parse(await fs.readFile(path.join(CACHE, 'teams.json'), 'u
 const files = (await fs.readdir(path.join(CACHE, 'players'))).filter((f) => f.endsWith('.json'));
 
 const players = [];
+let sourceUpdatedAt = 0;
 for (const f of files) {
   const d = JSON.parse(await fs.readFile(path.join(CACHE, 'players', f), 'utf8'));
+  const fetchedAt = Date.parse(d.fetchedAt ?? '');
+  if (Number.isFinite(fetchedAt) && fetchedAt > sourceUpdatedAt) sourceUpdatedAt = fetchedAt;
   const pid = d.playerId;
   const m = ids[pid];
   if (!m) continue;
   const teamCode = ABBR[d.teamCode] ?? null;
   const s = d.stats?.seasonAvg ?? null;
   const c = d.stats?.careerAvg ?? null;
-  const seasons = (Array.isArray(d.stats?.bySeason) ? d.stats.bySeason : []).map((r) =>
-    r && '赛季' in r ? normalizeSeasonRow(r) : r
-  );
+  const cp = d.stats?.careerPlayoffAvg ?? null;
+  const normalizeRows = (rows) =>
+    (Array.isArray(rows) ? rows : []).map((r) => (r && '赛季' in r ? normalizeSeasonRow(r) : r));
+  const seasons = normalizeRows(d.stats?.bySeason);
+  const playoffSeasons = normalizeRows(d.stats?.bySeasonPlayoff);
 
   players.push({
     id: m.slug.replace(/-(jr|sr|ii|iii|iv)$/, ''),
@@ -89,6 +102,8 @@ for (const f of files) {
           ft: r1(s.ftPct),
           ts: r1(s.tsPct),
           efg: r1(s.eFgPct),
+          fga: r1(s.fgAtt),
+          fta: r1(s.ftAtt),
         }
       : null,
     career: c
@@ -101,9 +116,36 @@ for (const f of files) {
           three: r1(c.threePct),
           ft: r1(c.ftPct),
           ts: r1(c.tsPct),
+          fga: r1(c.fgAtt),
+          fta: r1(c.ftAtt),
+        }
+      : null,
+    careerPlayoff: cp
+      ? {
+          gp: d.stats?.playoffGames ?? null,
+          ppg: r1(cp.pts),
+          rpg: r1(cp.reb),
+          apg: r1(cp.ast),
+          fg: r1(cp.fgPct),
+          three: r1(cp.threePct),
+          ft: r1(cp.ftPct),
+          ts: r1(cp.tsPct),
         }
       : null,
     seasons: seasons.map((r) => ({
+      season: r.season,
+      team: r.team,
+      gp: r.gp,
+      gs: r.gs,
+      min: r1(r.min),
+      ppg: r1(r.pts),
+      rpg: r1(r.reb),
+      apg: r1(r.ast),
+      fg: r1(r.fgPct),
+      three: r1(r.threePct),
+      ft: r1(r.ftPct),
+    })),
+    playoffSeasons: playoffSeasons.map((r) => ({
       season: r.season,
       team: r.team,
       gp: r.gp,
@@ -124,55 +166,68 @@ players.sort((a, b) => (b.stats?.ppg ?? -1) - (a.stats?.ppg ?? -1) || a.name.loc
 
 // ---------- 输出 ----------
 
+const editorial = JSON.parse(await fs.readFile(new URL('../src/data/editorial.json', import.meta.url), 'utf8'));
+const { players: displayPlayers, seasonLabel, latestSeasonYear } = shapePlayers(players, editorial);
+const index = displayPlayers.map(toIndexEntry);
+const cards = displayPlayers.map(toCardEntry);
+
 await fs.mkdir(OUT, { recursive: true });
 await fs.writeFile(path.join(OUT, 'players.json'), JSON.stringify(players, null, 1) + '\n', 'utf8');
+await fs.writeFile(path.join(OUT, 'index.json'), JSON.stringify(index) + '\n', 'utf8');
+await fs.writeFile(path.join(OUT, 'cards.json'), JSON.stringify(cards) + '\n', 'utf8');
 
-await fs.writeFile(
-  path.join(OUT, 'index.json'),
-  JSON.stringify(
-    players.map((p, i) => ({
-      rank: i + 1,
-      id: p.id,
-      nbaId: p.nbaId,
-      name: p.name,
-      enName: p.enName,
-      team: p.team,
-      teamCode: p.teamCode,
-      position: p.position,
-      jersey: p.jersey,
-      photo: p.photo,
-      gp: p.stats?.gp ?? null,
-      ppg: p.stats?.ppg ?? null,
-      rpg: p.stats?.rpg ?? null,
-      apg: p.stats?.apg ?? null,
-    })),
-    null,
-    1
-  ) + '\n',
-  'utf8'
-);
+const playersDir = path.join(OUT, 'players');
+await fs.rm(playersDir, { recursive: true, force: true });
+await fs.mkdir(playersDir, { recursive: true });
+for (const player of displayPlayers) {
+  await fs.writeFile(path.join(playersDir, `${player.id}.json`), JSON.stringify(player) + '\n', 'utf8');
+}
 
 const teams = teamsRaw.map((t) => {
   const code = ABBR[t.code] ?? null;
-  const roster = players.filter((p) => p.teamCode === code);
+  const roster = displayPlayers.filter((p) => p.teamCode === code);
+  const meta = teamMeta[code] ?? {};
   return {
     code,
     name: t.name,
+    nameEn: meta.en ?? null,
     conference: code ? (EAST.has(code) ? '东部' : '西部') : null,
+    accent: meta.accent ?? '#111111',
+    secondary: meta.secondary ?? '#8A8A8A',
     count: roster.length,
     players: roster.map((p) => p.id),
   };
 });
-await fs.writeFile(path.join(OUT, 'teams.json'), JSON.stringify(teams, null, 1) + '\n', 'utf8');
+await fs.writeFile(path.join(OUT, 'teams.json'), JSON.stringify(teams) + '\n', 'utf8');
+
+const noStats = displayPlayers.filter((p) => !p.stats.gp);
+const staleCareer = displayPlayers.filter((p) => p.stats.gp > 0 && p.experience === null);
+const lowSample = displayPlayers.filter((p) => p.sample === 'low');
+const meta = {
+  schemaVersion: DISPLAY_SCHEMA_VERSION,
+  generatedAt: new Date().toISOString(),
+  sourceUpdatedAt: sourceUpdatedAt ? new Date(sourceUpdatedAt).toISOString() : null,
+  seasonLabel,
+  latestSeasonYear,
+  players: displayPlayers.length,
+  teams: teams.length,
+  noStats: noStats.length,
+  staleCareer: staleCareer.length,
+  lowSample: lowSample.length,
+  photoSizes: PHOTO_SIZES,
+  sources: ['虎扑球员资料与统计', 'NBA.com 球员 ID 与头像'],
+};
+await fs.writeFile(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
 
 // ---------- 体检 ----------
 
-const noPhoto = players.filter((p) => !p.photo);
-const noStats = players.filter((p) => !p.stats);
+const noPhoto = displayPlayers.filter((p) => !p.photo);
 console.log(`players.json  ${players.length} 人  ${(JSON.stringify(players).length / 1024 / 1024).toFixed(2)}MB`);
-console.log(`index.json    ${players.length} 条`);
+console.log(`index.json    ${index.length} 条  ${(JSON.stringify(index).length / 1024).toFixed(0)}KB`);
+console.log(`cards.json    ${cards.length} 条  ${(JSON.stringify(cards).length / 1024).toFixed(0)}KB`);
+console.log(`players/*.json ${displayPlayers.length} 个`);
 console.log(`teams.json    ${teams.length} 队`);
-console.log(`无头像 ${noPhoto.length} | 无本赛季数据 ${noStats.length}`);
+console.log(`无头像 ${noPhoto.length} | 无本赛季数据 ${noStats.length} | 生涯过期 ${staleCareer.length} | 小样本 ${lowSample.length}`);
 console.log(`字段缺失统计：${['born', 'draft', 'school', 'jersey', 'height', 'weight', 'conference']
   .map((k) => `${k} ${players.filter((p) => !p[k]).length}`)
   .join(' | ')}`);

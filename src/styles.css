@@ -4011,3 +4011,498 @@ main {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- 数据加载与错误状态 ---------- */
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.data-state {
+  padding-top: 48px;
+}
+
+.data-state__head h1 {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 800;
+}
+
+.data-state__skeleton {
+  display: grid;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.data-state__skeleton span {
+  height: 78px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--fill), var(--fill-2), var(--fill));
+  background-size: 200% 100%;
+  animation: data-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes data-pulse {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.data-error {
+  max-width: 620px;
+  margin: 48px auto;
+  padding: 36px;
+  border: 1px solid var(--line-2);
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+.data-error > span {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent-2);
+}
+
+.data-error h1,
+.data-error h2 {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+}
+
+.data-error p {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-3);
+}
+
+.data-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ---------- 索引行改为真实链接 ---------- */
+
+.index-row__open {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 14px;
+}
+
+.index-row__open:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: -2px;
+}
+
+.index-row__actions {
+  position: relative;
+  z-index: 3;
+}
+
+.index-controls,
+.index-tools {
+  flex-wrap: wrap;
+}
+
+.sort select {
+  max-width: 9rem;
+}
+
+/* ---------- 球员独立页 ---------- */
+
+.profile-page {
+  padding-top: 26px;
+}
+
+.profile-page__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.profile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.profile-back:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.profile-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-share {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.profile-share:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.profile-page .profile-modal {
+  width: 100%;
+  height: auto;
+  min-height: 640px;
+  overflow: visible;
+  animation: none;
+}
+
+.profile-page .profile-content {
+  overflow: visible;
+}
+
+.profile-page .profile-media {
+  min-height: 640px;
+}
+
+.profile-page .profile-content__top {
+  padding-right: 0;
+}
+
+.sample-note {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.profile-section--skills,
+.profile-section--seasons {
+  margin-top: 36px;
+}
+
+.profile-section__note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.profile-section__head--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.profile-section__head--split h3 {
+  margin-right: auto;
+}
+
+.skill-lines {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.skill-line {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.skill-line i {
+  display: block;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.skill-line i span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+
+.skill-line strong {
+  font-family: var(--display);
+  font-size: 16px;
+  text-align: right;
+  color: var(--ink);
+}
+
+.season-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+}
+
+.season-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.season-tabs button.is-active {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.season-tabs button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.season-tabs small {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.season-table-scroll {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.season-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.season-table thead th {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line-2);
+  font-family: var(--display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.season-table thead th:first-child,
+.season-table thead th:nth-child(2),
+.season-table tbody th,
+.season-table tbody td:nth-child(2) {
+  text-align: left;
+}
+
+.season-table tbody th,
+.season-table tbody td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.season-table tbody th {
+  font-family: var(--display);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.season-table tbody tr:last-child th,
+.season-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.season-table tbody tr:hover {
+  background: var(--fill);
+}
+
+.season-chart {
+  margin-top: 18px;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--fill);
+}
+
+.season-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.season-chart__grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.season-chart__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.season-chart__dot {
+  fill: var(--accent);
+}
+
+.season-chart__label {
+  fill: var(--ink-3);
+  font-family: var(--display);
+  font-size: 10px;
+}
+
+.season-chart__value {
+  fill: var(--ink);
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.season-chart > span {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.profile-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 20px;
+  min-height: 560px;
+}
+
+.profile-skeleton span {
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--fill), var(--fill-2), var(--fill));
+  background-size: 200% 100%;
+  animation: data-pulse 1.6s ease-in-out infinite;
+}
+
+.profile-skeleton span:nth-child(2) {
+  grid-row: span 3;
+}
+
+.profile-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 20px 24px;
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--ink-2);
+}
+
+.profile-next span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.profile-next strong {
+  margin-left: auto;
+  font-size: 16px;
+}
+
+.flashcard__sample {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+@media (max-width: 980px) {
+  .profile-page .profile-modal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 360px auto;
+    height: auto;
+  }
+
+  .profile-page .profile-media {
+    min-height: 360px;
+  }
+
+  .profile-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-skeleton span:nth-child(2) {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-page__bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-page__actions {
+    width: 100%;
+  }
+
+  .profile-share,
+  .profile-page .profile-save {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .season-table {
+    min-width: 680px;
+  }
+}

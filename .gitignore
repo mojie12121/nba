@@ -3,6 +3,7 @@ dist
 _tmppkgs
 .DS_Store
 *.log
+.playwright-mcp
 
 # 抓取缓存
 scripts/.cache/

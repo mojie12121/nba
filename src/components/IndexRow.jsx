@@ -1,23 +1,8 @@
-import { ArrowUpRightIcon, HeartIcon } from './Icons'
+import { displayRating, displayStat } from '../data/format'
+import { HeartIcon, ArrowUpRightIcon } from './Icons'
 import PlayerPortrait from './PlayerPortrait'
 
-export default function IndexRow({
-  player,
-  rank,
-  favorite,
-  onFavorite,
-  onOpen,
-  sortBy,
-}) {
-  const handleKeyDown = (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onOpen(player)
-    }
-  }
-
-  const showStat = (value) => (player.stats.gp > 0 ? value.toFixed(1) : '—')
-
+export default function IndexRow({ player, rank, favorite, onFavorite, sortBy }) {
   const statCell = (key, label, secondary = false) => (
     <span
       className={[
@@ -28,24 +13,21 @@ export default function IndexRow({
         .filter(Boolean)
         .join(' ')}
     >
-      <strong>{showStat(player.stats[key])}</strong>
+      <strong>{displayStat(player, key)}</strong>
       <small>{label}</small>
     </span>
   )
 
   return (
-    <article
-      aria-label={`查看 ${player.name} 的球员档案`}
-      className="index-row"
-      onClick={() => onOpen(player)}
-      onKeyDown={handleKeyDown}
-      role="button"
-      style={{ '--team': player.accent }}
-      tabIndex="0"
-    >
+    <article className="index-row" style={{ '--team': player.accent }}>
+      <a
+        aria-label={`查看 ${player.name} 的球员档案`}
+        className="index-row__open"
+        href={`#player/${player.id}`}
+      />
       <span className="index-row__rank">{String(rank).padStart(2, '0')}</span>
       <span className="index-row__portrait">
-        <PlayerPortrait player={player} />
+        <PlayerPortrait player={player} sizes="56px" />
       </span>
       <span className="index-row__player">
         <strong>{player.name}</strong>
@@ -56,7 +38,7 @@ export default function IndexRow({
         <span className="index-row__mobile-meta">
           {player.teamCode} ·{' '}
           {player.stats.gp > 0
-            ? `${player.stats.ppg.toFixed(1)} 分 · ${player.stats.rpg.toFixed(1)} 篮板 · ${player.stats.apg.toFixed(1)} 助攻`
+            ? `${displayStat(player, 'ppg')} 分 · ${displayStat(player, 'rpg')} 篮板 · ${displayStat(player, 'apg')} 助攻`
             : '暂无出场'}
         </span>
       </span>
@@ -68,7 +50,9 @@ export default function IndexRow({
         </small>
       </span>
       <span className={`index-row__rating ${sortBy === 'rating' ? 'is-active' : ''}`}>
-        <b>{player.rating}</b>
+        <b title={player.sample === 'low' ? '出场样本较少，评分仅供参考' : '站内综合评分'}>
+          {displayRating(player)}
+        </b>
         <small>评分</small>
       </span>
       {statCell('ppg', '得分')}
@@ -79,10 +63,7 @@ export default function IndexRow({
           aria-label={favorite ? `取消收藏 ${player.name}` : `收藏 ${player.name}`}
           aria-pressed={favorite}
           className={`index-row__save ${favorite ? 'is-saved' : ''}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onFavorite(player.id)
-          }}
+          onClick={() => onFavorite(player.id)}
           type="button"
         >
           <HeartIcon filled={favorite} size={17} />

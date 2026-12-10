@@ -1,0 +1,938 @@
+[
+  {
+    "id": "lebron-james",
+    "name": "勒布朗·詹姆斯",
+    "enName": "LeBron James",
+    "nickname": "THE KING",
+    "teamEn": "Los Angeles Lakers",
+    "birthplace": "俄亥俄州阿克伦",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 96
+      },
+      {
+        "label": "组织",
+        "value": 98
+      },
+      {
+        "label": "防守",
+        "value": 82
+      },
+      {
+        "label": "运动能力",
+        "value": 85
+      },
+      {
+        "label": "篮球智商",
+        "value": 99
+      }
+    ],
+    "awards": [
+      "4 × NBA 总冠军",
+      "4 × 常规赛 MVP",
+      "21 × 全明星",
+      "NBA 历史得分王"
+    ],
+    "tagline": "不只是球员，他是一个时代。",
+    "bio": "从阿克伦到联盟之巅，勒布朗用二十余年的统治力重新定义了全能前锋。得分、组织、领导力与比赛阅读，他始终是场上最清晰的答案。"
+  },
+  {
+    "id": "stephen-curry",
+    "name": "斯蒂芬·库里",
+    "enName": "Stephen Curry",
+    "nickname": "THE CHEF",
+    "teamEn": "Golden State Warriors",
+    "birthplace": "俄亥俄州阿克伦",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 99
+      },
+      {
+        "label": "组织",
+        "value": 92
+      },
+      {
+        "label": "防守",
+        "value": 68
+      },
+      {
+        "label": "运动能力",
+        "value": 78
+      },
+      {
+        "label": "篮球智商",
+        "value": 95
+      }
+    ],
+    "awards": [
+      "4 × NBA 总冠军",
+      "2 × 常规赛 MVP",
+      "11 × 全明星",
+      "NBA 历史三分王"
+    ],
+    "tagline": "距离，从来不是限制。",
+    "bio": "库里把三分线变成了进攻的起点。无球跑动、超远射程与瞬间出手，他让空间成为勇士王朝最重要的战术语言。"
+  },
+  {
+    "id": "kevin-durant",
+    "name": "凯文·杜兰特",
+    "enName": "Kevin Durant",
+    "nickname": "THE SLIM REAPER",
+    "teamEn": "Phoenix Suns",
+    "birthplace": "华盛顿特区",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 98
+      },
+      {
+        "label": "组织",
+        "value": 84
+      },
+      {
+        "label": "防守",
+        "value": 78
+      },
+      {
+        "label": "运动能力",
+        "value": 82
+      },
+      {
+        "label": "篮球智商",
+        "value": 94
+      }
+    ],
+    "awards": [
+      "2 × NBA 总冠军",
+      "常规赛 MVP",
+      "15 × 全明星",
+      "4 × 得分王"
+    ],
+    "tagline": "无解的投篮，是最高级的简单。",
+    "bio": "身高、臂展与后卫般的手感在杜兰特身上同时存在。他能在任何防守者头顶完成出手，是篮球史上最纯粹的得分手之一。"
+  },
+  {
+    "id": "giannis-antetokounmpo",
+    "name": "扬尼斯·阿德托昆博",
+    "enName": "Giannis Antetokounmpo",
+    "nickname": "THE GREEK FREAK",
+    "teamEn": "Milwaukee Bucks",
+    "birthplace": "雅典",
+    "country": "希腊",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 96
+      },
+      {
+        "label": "组织",
+        "value": 82
+      },
+      {
+        "label": "防守",
+        "value": 94
+      },
+      {
+        "label": "运动能力",
+        "value": 98
+      },
+      {
+        "label": "篮球智商",
+        "value": 87
+      }
+    ],
+    "awards": [
+      "NBA 总冠军",
+      "总决赛 MVP",
+      "2 × 常规赛 MVP",
+      "9 × 全明星"
+    ],
+    "tagline": "从街头到巅峰，只用脚步作答。",
+    "bio": "扬尼斯把转换进攻变成一场不可阻挡的风暴。夸张的步幅、护框覆盖与持续进化的组织能力，让他成为攻防两端的绝对核心。"
+  },
+  {
+    "id": "nikola-jokic",
+    "name": "尼古拉·约基奇",
+    "enName": "Nikola Jokic",
+    "nickname": "THE JOKER",
+    "teamEn": "Denver Nuggets",
+    "birthplace": "松博尔",
+    "country": "塞尔维亚",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 94
+      },
+      {
+        "label": "组织",
+        "value": 99
+      },
+      {
+        "label": "防守",
+        "value": 78
+      },
+      {
+        "label": "运动能力",
+        "value": 64
+      },
+      {
+        "label": "篮球智商",
+        "value": 98
+      }
+    ],
+    "awards": [
+      "NBA 总冠军",
+      "总决赛 MVP",
+      "3 × 常规赛 MVP",
+      "7 × 全明星"
+    ],
+    "tagline": "最慢的脚步，最超前的视野。",
+    "bio": "约基奇用中锋的身体运行着控卫的大脑。手递手、短挡拆与全场长传，他让掘金的每一次进攻都拥有第二层答案。"
+  },
+  {
+    "id": "luka-doncic",
+    "name": "卢卡·东契奇",
+    "enName": "Luka Doncic",
+    "nickname": "LUKA MAGIC",
+    "teamEn": "Los Angeles Lakers",
+    "birthplace": "卢布尔雅那",
+    "country": "斯洛文尼亚",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 96
+      },
+      {
+        "label": "组织",
+        "value": 97
+      },
+      {
+        "label": "防守",
+        "value": 65
+      },
+      {
+        "label": "运动能力",
+        "value": 76
+      },
+      {
+        "label": "篮球智商",
+        "value": 92
+      }
+    ],
+    "awards": [
+      "5 × 全明星",
+      "最佳新秀",
+      "得分王",
+      "西决 MVP"
+    ],
+    "tagline": "节奏，是他最锋利的武器。",
+    "bio": "东契奇不靠绝对速度击溃防守，他用节奏、假动作与角度拆解比赛。后撤步三分和挡拆阅读，让每个回合都像一盘提前算好的棋。"
+  },
+  {
+    "id": "jayson-tatum",
+    "name": "杰森·塔图姆",
+    "enName": "Jayson Tatum",
+    "nickname": "THE PROBLEM",
+    "teamEn": "Boston Celtics",
+    "birthplace": "密苏里州圣路易斯",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 92
+      },
+      {
+        "label": "组织",
+        "value": 88
+      },
+      {
+        "label": "防守",
+        "value": 86
+      },
+      {
+        "label": "运动能力",
+        "value": 87
+      },
+      {
+        "label": "篮球智商",
+        "value": 88
+      }
+    ],
+    "awards": [
+      "NBA 总冠军",
+      "6 × 全明星",
+      "全明星 MVP",
+      "最佳阵容一阵"
+    ],
+    "tagline": "冠军基因，写在每一次出手里。",
+    "bio": "塔图姆是凯尔特人体系的锋线答案。持球单打、无球投射与换防能力兼备，他在攻防两端的稳定性撑起了球队的冠军下限。"
+  },
+  {
+    "id": "joel-embiid",
+    "name": "乔尔·恩比德",
+    "enName": "Joel Embiid",
+    "nickname": "THE PROCESS",
+    "teamEn": "Philadelphia 76ers",
+    "birthplace": "雅温得",
+    "country": "喀麦隆 / 美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 97
+      },
+      {
+        "label": "组织",
+        "value": 80
+      },
+      {
+        "label": "防守",
+        "value": 88
+      },
+      {
+        "label": "运动能力",
+        "value": 76
+      },
+      {
+        "label": "篮球智商",
+        "value": 87
+      }
+    ],
+    "awards": [
+      "常规赛 MVP",
+      "7 × 全明星",
+      "2 × 得分王",
+      "最佳防守阵容"
+    ],
+    "tagline": "禁区之内，他就是答案。",
+    "bio": "恩比德是传统中锋技巧与现代空间能力的结合体。低位脚步、面框跳投与护框威慑，让健康状态下的他始终是 MVP 级别的存在。"
+  },
+  {
+    "id": "shai-gilgeous-alexander",
+    "name": "谢伊·吉尔杰斯-亚历山大",
+    "enName": "Shai Gilgeous-Alexander",
+    "nickname": "THE SMOOTH",
+    "teamEn": "Oklahoma City Thunder",
+    "birthplace": "多伦多",
+    "country": "加拿大",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 97
+      },
+      {
+        "label": "组织",
+        "value": 89
+      },
+      {
+        "label": "防守",
+        "value": 87
+      },
+      {
+        "label": "运动能力",
+        "value": 90
+      },
+      {
+        "label": "篮球智商",
+        "value": 91
+      }
+    ],
+    "awards": [
+      "常规赛 MVP",
+      "3 × 全明星",
+      "得分王",
+      "最佳阵容一阵"
+    ],
+    "tagline": "不疾不徐，却总在你之前。",
+    "bio": "SGA 的比赛像一段被精确控制的慢镜头。他用节奏变化制造空间，用中距离惩罚退防，再用长臂完成抢断，冷静得近乎无解。"
+  },
+  {
+    "id": "anthony-edwards",
+    "name": "安东尼·爱德华兹",
+    "enName": "Anthony Edwards",
+    "nickname": "ANT-MAN",
+    "teamEn": "Minnesota Timberwolves",
+    "birthplace": "佐治亚州亚特兰大",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 94
+      },
+      {
+        "label": "组织",
+        "value": 84
+      },
+      {
+        "label": "防守",
+        "value": 80
+      },
+      {
+        "label": "运动能力",
+        "value": 98
+      },
+      {
+        "label": "篮球智商",
+        "value": 82
+      }
+    ],
+    "awards": [
+      "4 × 全明星",
+      "最佳新秀一阵",
+      "奥运金牌",
+      "最佳阵容二阵"
+    ],
+    "tagline": "爆发力，是他的开场白。",
+    "bio": "爱德华兹拥有把任何回合变成高光的运动天赋。强势突破、干拔三分与对抗终结持续进化，他正成为联盟最具观赏性的得分后卫之一。"
+  },
+  {
+    "id": "devin-booker",
+    "name": "德文·布克",
+    "enName": "Devin Booker",
+    "nickname": "BOOK",
+    "teamEn": "Phoenix Suns",
+    "birthplace": "密歇根州大急流城",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 93
+      },
+      {
+        "label": "组织",
+        "value": 86
+      },
+      {
+        "label": "防守",
+        "value": 70
+      },
+      {
+        "label": "运动能力",
+        "value": 82
+      },
+      {
+        "label": "篮球智商",
+        "value": 87
+      }
+    ],
+    "awards": [
+      "4 × 全明星",
+      "最佳阵容一阵",
+      "奥运金牌",
+      "单场 70 分"
+    ],
+    "tagline": "中距离，也可以很浪漫。",
+    "bio": "布克是现役最优雅的中距离大师之一。无死角的投射、稳定的罚球与越来越成熟的持球组织，让他成为太阳进攻端最可靠的终点。"
+  },
+  {
+    "id": "donovan-mitchell",
+    "name": "多诺万·米切尔",
+    "enName": "Donovan Mitchell",
+    "nickname": "SPIDA",
+    "teamEn": "Cleveland Cavaliers",
+    "birthplace": "纽约州埃尔姆斯福德",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 91
+      },
+      {
+        "label": "组织",
+        "value": 84
+      },
+      {
+        "label": "防守",
+        "value": 74
+      },
+      {
+        "label": "运动能力",
+        "value": 89
+      },
+      {
+        "label": "篮球智商",
+        "value": 82
+      }
+    ],
+    "awards": [
+      "6 × 全明星",
+      "最佳新秀一阵",
+      "最佳阵容二阵",
+      "单场 71 分"
+    ],
+    "tagline": "关键时刻，把球交给他。",
+    "bio": "米切尔拥有极强的爆发力与大心脏属性。挡拆后的急停跳投、突破终结和关键球能力，让他成为骑士最稳定的进攻发动机。"
+  },
+  {
+    "id": "ja-morant",
+    "name": "贾·莫兰特",
+    "enName": "Ja Morant",
+    "nickname": "JA",
+    "teamEn": "Memphis Grizzlies",
+    "birthplace": "南卡罗来纳州达尔泽尔",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 91
+      },
+      {
+        "label": "组织",
+        "value": 90
+      },
+      {
+        "label": "防守",
+        "value": 66
+      },
+      {
+        "label": "运动能力",
+        "value": 99
+      },
+      {
+        "label": "篮球智商",
+        "value": 82
+      }
+    ],
+    "awards": [
+      "2 × 全明星",
+      "最佳新秀",
+      "最快进步球员",
+      "最佳新秀一阵"
+    ],
+    "tagline": "起飞，不需要理由。",
+    "bio": "莫兰特把速度与滞空变成灰熊的球队名片。夸张的突破第一步、空中调整和传球创造力，让每个转换回合都充满悬念。"
+  },
+  {
+    "id": "zion-williamson",
+    "name": "锡安·威廉森",
+    "enName": "Zion Williamson",
+    "nickname": "ZION",
+    "teamEn": "New Orleans Pelicans",
+    "birthplace": "南卡罗来纳州斯帕坦堡",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 93
+      },
+      {
+        "label": "组织",
+        "value": 82
+      },
+      {
+        "label": "防守",
+        "value": 70
+      },
+      {
+        "label": "运动能力",
+        "value": 97
+      },
+      {
+        "label": "篮球智商",
+        "value": 78
+      }
+    ],
+    "awards": [
+      "2 × 全明星",
+      "最佳新秀一阵",
+      "单场 43 分",
+      "周最佳球员"
+    ],
+    "tagline": "力量与轻盈，在同一次起跳里。",
+    "bio": "锡安拥有罕见的体重、爆发力与柔和手感。只要保持健康，他就能用禁区统治力和转换冲击持续撕开防守，迫使对手改变整套策略。"
+  },
+  {
+    "id": "victor-wembanyama",
+    "name": "维克托·文班亚马",
+    "enName": "Victor Wembanyama",
+    "nickname": "THE ALIEN",
+    "teamEn": "San Antonio Spurs",
+    "birthplace": "勒谢奈",
+    "country": "法国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 90
+      },
+      {
+        "label": "组织",
+        "value": 78
+      },
+      {
+        "label": "防守",
+        "value": 97
+      },
+      {
+        "label": "运动能力",
+        "value": 87
+      },
+      {
+        "label": "篮球智商",
+        "value": 86
+      }
+    ],
+    "awards": [
+      "最佳新秀",
+      "全明星",
+      "盖帽王",
+      "最佳防守阵容一阵"
+    ],
+    "tagline": "来自未来的身高，来自未来的比赛。",
+    "bio": "文班亚马把护框范围延伸到了三分线。超长臂展、后卫技术和尚在学习中的身体控制力，让他成为联盟最难以复制的防守奇点。"
+  },
+  {
+    "id": "tyrese-haliburton",
+    "name": "泰瑞斯·哈利伯顿",
+    "enName": "Tyrese Haliburton",
+    "nickname": "HALI",
+    "teamEn": "Indiana Pacers",
+    "birthplace": "威斯康星州奥什科什",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 84
+      },
+      {
+        "label": "组织",
+        "value": 97
+      },
+      {
+        "label": "防守",
+        "value": 72
+      },
+      {
+        "label": "运动能力",
+        "value": 76
+      },
+      {
+        "label": "篮球智商",
+        "value": 91
+      }
+    ],
+    "awards": [
+      "2 × 全明星",
+      "助攻王",
+      "最佳阵容三阵",
+      "奥运金牌"
+    ],
+    "tagline": "让每个人都参与，才是控卫的艺术。",
+    "bio": "哈利伯顿是步行者快节奏体系的指挥家。精准的推进传球、极低的失误率与不讲理的三分射程，让每个队友都能在正确的位置接到球。"
+  },
+  {
+    "id": "jaylen-brown",
+    "name": "杰伦·布朗",
+    "enName": "Jaylen Brown",
+    "nickname": "JB",
+    "teamEn": "Boston Celtics",
+    "birthplace": "佐治亚州玛丽埃塔",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 91
+      },
+      {
+        "label": "组织",
+        "value": 82
+      },
+      {
+        "label": "防守",
+        "value": 85
+      },
+      {
+        "label": "运动能力",
+        "value": 90
+      },
+      {
+        "label": "篮球智商",
+        "value": 82
+      }
+    ],
+    "awards": [
+      "NBA 总冠军",
+      "总决赛 MVP",
+      "4 × 全明星",
+      "最佳阵容二阵"
+    ],
+    "tagline": "强硬，是天赋的另一种写法。",
+    "bio": "杰伦·布朗以对抗、冲击力和持续进步的技术成为凯尔特人的另一枚引擎。他能在攻防转换中瞬间改变比赛，也能承担最艰难的外线防守任务。"
+  },
+  {
+    "id": "damian-lillard",
+    "name": "达米安·利拉德",
+    "enName": "Damian Lillard",
+    "nickname": "DAME TIME",
+    "teamEn": "Milwaukee Bucks",
+    "birthplace": "加利福尼亚州奥克兰",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 94
+      },
+      {
+        "label": "组织",
+        "value": 89
+      },
+      {
+        "label": "防守",
+        "value": 65
+      },
+      {
+        "label": "运动能力",
+        "value": 80
+      },
+      {
+        "label": "篮球智商",
+        "value": 90
+      }
+    ],
+    "awards": [
+      "9 × 全明星",
+      "NBA 75 大球星",
+      "最佳新秀",
+      "全明星 MVP"
+    ],
+    "tagline": "时间越少，出手越致命。",
+    "bio": "利拉德以超远三分和大心脏绝杀闻名。挡拆后的瞬间拔起、极深的射程与稳定的罚球，让他在比赛最后两分钟依然是对手最危险的变量。"
+  },
+  {
+    "id": "kyrie-irving",
+    "name": "凯里·欧文",
+    "enName": "Kyrie Irving",
+    "nickname": "UNCLE DREW",
+    "teamEn": "Dallas Mavericks",
+    "birthplace": "澳大利亚墨尔本",
+    "country": "美国 / 澳大利亚",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 94
+      },
+      {
+        "label": "组织",
+        "value": 91
+      },
+      {
+        "label": "防守",
+        "value": 69
+      },
+      {
+        "label": "运动能力",
+        "value": 85
+      },
+      {
+        "label": "篮球智商",
+        "value": 93
+      }
+    ],
+    "awards": [
+      "NBA 总冠军",
+      "9 × 全明星",
+      "全明星 MVP",
+      "最佳新秀"
+    ],
+    "tagline": "当控球成为一门艺术。",
+    "bio": "欧文拥有联盟最细腻的控球与终结手感。他能在最小空间里创造出手，也能用变幻莫测的篮下技巧完成终结，是单打美学的最佳代言人。"
+  },
+  {
+    "id": "jimmy-butler",
+    "name": "吉米·巴特勒",
+    "enName": "Jimmy Butler",
+    "nickname": "PLAYOFF JIMMY",
+    "teamEn": "Golden State Warriors",
+    "birthplace": "得克萨斯州休斯敦",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 86
+      },
+      {
+        "label": "组织",
+        "value": 86
+      },
+      {
+        "label": "防守",
+        "value": 90
+      },
+      {
+        "label": "运动能力",
+        "value": 82
+      },
+      {
+        "label": "篮球智商",
+        "value": 92
+      }
+    ],
+    "awards": [
+      "6 × 全明星",
+      "东决 MVP",
+      "最佳防守阵容二阵",
+      "最快进步球员"
+    ],
+    "tagline": "季后赛，是另一种生物。",
+    "bio": "巴特勒的比赛价值从不只写在常规赛数据里。他擅长制造身体对抗、阅读错位并在关键时刻接管回合，是任何争冠球队都渴望的硬仗型领袖。"
+  },
+  {
+    "id": "trae-young",
+    "name": "特雷·杨",
+    "enName": "Trae Young",
+    "nickname": "ICE TRAE",
+    "teamEn": "Atlanta Hawks",
+    "birthplace": "得克萨斯州拉伯克",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 85
+      },
+      {
+        "label": "组织",
+        "value": 98
+      },
+      {
+        "label": "防守",
+        "value": 55
+      },
+      {
+        "label": "运动能力",
+        "value": 72
+      },
+      {
+        "label": "篮球智商",
+        "value": 89
+      }
+    ],
+    "awards": [
+      "4 × 全明星",
+      "助攻王",
+      "最佳新秀一阵",
+      "东决阵容"
+    ],
+    "tagline": "把防守拉远，再把传球送到。",
+    "bio": "特雷·杨用超远射程和挡拆传球不断拉伸防守。他的抛投、造犯规与口袋传球极具个人风格，是联盟最具创造力的进攻发起者之一。"
+  },
+  {
+    "id": "domantas-sabonis",
+    "name": "多曼塔斯·萨博尼斯",
+    "enName": "Domantas Sabonis",
+    "nickname": "SABONIS",
+    "teamEn": "Sacramento Kings",
+    "birthplace": "美国俄勒冈州波特兰",
+    "country": "立陶宛 / 美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 82
+      },
+      {
+        "label": "组织",
+        "value": 91
+      },
+      {
+        "label": "防守",
+        "value": 80
+      },
+      {
+        "label": "运动能力",
+        "value": 68
+      },
+      {
+        "label": "篮球智商",
+        "value": 89
+      }
+    ],
+    "awards": [
+      "3 × 全明星",
+      "篮板王",
+      "最佳阵容三阵",
+      "最佳第六人票选"
+    ],
+    "tagline": "篮板与策应，都是他的语言。",
+    "bio": "萨博尼斯是国王进攻体系的中枢。扎实的掩护、前场篮板与高位策应让球队的传切持续运转，他用稳定两双撑起内线的基本盘。"
+  },
+  {
+    "id": "bam-adebayo",
+    "name": "巴姆·阿德巴约",
+    "enName": "Bam Adebayo",
+    "nickname": "BAM",
+    "teamEn": "Miami Heat",
+    "birthplace": "新泽西州纽瓦克",
+    "country": "美国",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 82
+      },
+      {
+        "label": "组织",
+        "value": 82
+      },
+      {
+        "label": "防守",
+        "value": 92
+      },
+      {
+        "label": "运动能力",
+        "value": 83
+      },
+      {
+        "label": "篮球智商",
+        "value": 86
+      }
+    ],
+    "awards": [
+      "3 × 全明星",
+      "最佳防守阵容一阵",
+      "奥运金牌",
+      "全明星技巧赛冠军"
+    ],
+    "tagline": "热火的防线，从禁区延伸到外线。",
+    "bio": "阿德巴约是热火防守文化的核心。他能够换防后卫、保护篮筐并策应手递手，是当代中锋多功能性的典型代表。"
+  },
+  {
+    "id": "paolo-banchero",
+    "name": "保罗·班切罗",
+    "enName": "Paolo Banchero",
+    "nickname": "THE DUKE",
+    "teamEn": "Orlando Magic",
+    "birthplace": "美国华盛顿州西雅图",
+    "country": "美国 / 意大利",
+    "skills": [
+      {
+        "label": "得分",
+        "value": 91
+      },
+      {
+        "label": "组织",
+        "value": 86
+      },
+      {
+        "label": "防守",
+        "value": 76
+      },
+      {
+        "label": "运动能力",
+        "value": 91
+      },
+      {
+        "label": "篮球智商",
+        "value": 80
+      }
+    ],
+    "awards": [
+      "最佳新秀",
+      "全明星",
+      "最佳新秀一阵",
+      "新秀挑战赛 MVP"
+    ],
+    "tagline": "魔术的新答案，正在长大。",
+    "bio": "班切罗拥有侧翼身材与后卫般的持球技术。强壮突破、中距离脚步和日益稳定的投射，让他成为魔术后场最可靠的进攻发起点。"
+  }
+]

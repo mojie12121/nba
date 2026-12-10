@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
+import { displayPercent, displayStat, isLowSample } from '../data/format'
 import { seasonLabel } from '../data/players'
 import { ArrowRightIcon, CheckIcon, XIcon } from './Icons'
 import PlayerPortrait from './PlayerPortrait'
 
 const ROUND_SIZE = 10
 const MIN_STAR_RATING = 74
+const BEST_KEY = 'hardwood-card-best'
+
+function readBest() {
+  try {
+    return JSON.parse(window.localStorage.getItem(BEST_KEY)) ?? {}
+  } catch {
+    return {}
+  }
+}
 
 function shuffle(list) {
   const result = [...list]
@@ -17,10 +27,6 @@ function shuffle(list) {
 
 function buildDeck(list, size = ROUND_SIZE) {
   return shuffle(list).slice(0, Math.min(size, list.length))
-}
-
-function stat(value, gp) {
-  return gp > 0 ? value.toFixed(1) : '—'
 }
 
 function Fact({ label, value }) {
@@ -53,6 +59,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
   const [hintedCards, setHintedCards] = useState(0)
   const [known, setKnown] = useState([])
   const [review, setReview] = useState([])
+  const [best, setBest] = useState(readBest)
 
   const current = deck[index]
   const total = deck.length
@@ -96,6 +103,19 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
     if (!hints.team && !hints.position) setHintedCards((value) => value + 1)
     setHints((value) => ({ ...value, [key]: true }))
   }
+
+  useEffect(() => {
+    if (!finished || !total) return
+    setBest((currentBest) => {
+      const next = { ...currentBest, [pool]: Math.max(currentBest[pool] ?? 0, accuracy) }
+      try {
+        window.localStorage.setItem(BEST_KEY, JSON.stringify(next))
+      } catch {
+        // Storage can be unavailable in private contexts.
+      }
+      return next
+    })
+  }, [accuracy, finished, pool, total])
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -180,6 +200,10 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
             <dt>正确率</dt>
             <dd>{done ? `${accuracy}%` : '—'}</dd>
           </div>
+          <div>
+            <dt>最佳</dt>
+            <dd>{best[pool] != null ? `${best[pool]}%` : '—'}</dd>
+          </div>
         </dl>
 
         <div aria-label="题库范围" className="cards-pools" role="group">
@@ -243,7 +267,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                       type="button"
                     >
                       <span className="cards-summary__portrait">
-                        <PlayerPortrait player={player} />
+                        <PlayerPortrait player={player} sizes="80px" />
                       </span>
                       <strong>{player.name}</strong>
                       <small>{missed ? '待复习' : '认识'}</small>
@@ -295,7 +319,12 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                   </div>
 
                   <span aria-hidden="true" className="flashcard__mark">?</span>
-                  <PlayerPortrait className="flashcard__photo" eager player={current} />
+                  <PlayerPortrait
+                    className="flashcard__photo"
+                    eager
+                    player={current}
+                    sizes="(max-width: 820px) 70vw, 420px"
+                  />
 
                   <div className="flashcard__front-copy">
                     <div className="flashcard__front-head">
@@ -343,7 +372,7 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
 
                   <div className="flashcard__back-head">
                     <span className="flashcard__back-photo">
-                      <PlayerPortrait player={current} />
+                      <PlayerPortrait player={current} sizes="120px" />
                     </span>
                     <div className="flashcard__back-title">
                       <span className="flashcard__kicker">ANSWER</span>
@@ -360,25 +389,28 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                   <div className="flashcard__stats">
                     <div>
                       <span>得分</span>
-                      <strong>{stat(current.stats.ppg, current.stats.gp)}</strong>
+                      <strong>{displayStat(current, 'ppg')}</strong>
                     </div>
                     <div>
                       <span>篮板</span>
-                      <strong>{stat(current.stats.rpg, current.stats.gp)}</strong>
+                      <strong>{displayStat(current, 'rpg')}</strong>
                     </div>
                     <div>
                       <span>助攻</span>
-                      <strong>{stat(current.stats.apg, current.stats.gp)}</strong>
+                      <strong>{displayStat(current, 'apg')}</strong>
                     </div>
                     <div>
-                      <span>效率值</span>
-                      <strong>{stat(current.stats.per, current.stats.gp)}</strong>
+                      <span>效率指数</span>
+                      <strong>{displayStat(current, 'per')}</strong>
                     </div>
                     <div>
                       <span>真实命中</span>
-                      <strong>{stat(current.stats.ts, current.stats.gp)}</strong>
+                      <strong>{displayPercent(current, 'ts')}</strong>
                     </div>
                   </div>
+                  {isLowSample(current) && (
+                    <p className="flashcard__sample">本赛季出场较少，效率与命中率仅供参考。</p>
+                  )}
 
                   <div className="flashcard__facts">
                     <Fact label="身高" value={current.height} />
