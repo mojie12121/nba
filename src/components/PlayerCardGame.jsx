@@ -386,51 +386,53 @@ export default function PlayerCardGame({ players, onOpenPlayer }) {
                     </div>
                   </div>
 
-                  <div className="flashcard__stats">
-                    <div>
-                      <span>得分</span>
-                      <strong>{displayStat(current, 'ppg')}</strong>
+                  <div className="flashcard__back-body">
+                    <div className="flashcard__stats">
+                      <div>
+                        <span>得分</span>
+                        <strong>{displayStat(current, 'ppg')}</strong>
+                      </div>
+                      <div>
+                        <span>篮板</span>
+                        <strong>{displayStat(current, 'rpg')}</strong>
+                      </div>
+                      <div>
+                        <span>助攻</span>
+                        <strong>{displayStat(current, 'apg')}</strong>
+                      </div>
+                      <div>
+                        <span>效率指数</span>
+                        <strong>{displayStat(current, 'per')}</strong>
+                      </div>
+                      <div>
+                        <span>真实命中</span>
+                        <strong>{displayPercent(current, 'ts')}</strong>
+                      </div>
                     </div>
-                    <div>
-                      <span>篮板</span>
-                      <strong>{displayStat(current, 'rpg')}</strong>
-                    </div>
-                    <div>
-                      <span>助攻</span>
-                      <strong>{displayStat(current, 'apg')}</strong>
-                    </div>
-                    <div>
-                      <span>效率指数</span>
-                      <strong>{displayStat(current, 'per')}</strong>
-                    </div>
-                    <div>
-                      <span>真实命中</span>
-                      <strong>{displayPercent(current, 'ts')}</strong>
-                    </div>
-                  </div>
-                  {isLowSample(current) && (
-                    <p className="flashcard__sample">本赛季出场较少，效率与命中率仅供参考。</p>
-                  )}
+                    {isLowSample(current) && (
+                      <p className="flashcard__sample">本赛季出场较少，效率与命中率仅供参考。</p>
+                    )}
 
-                  <div className="flashcard__facts">
-                    <Fact label="身高" value={current.height} />
-                    <Fact label="体重" value={current.weight} />
-                    <Fact label="生日" value={current.born} />
-                    <Fact label="选秀" value={current.draft} />
-                    <Fact label="球龄" value={current.experience} />
-                    <Fact label="学校" value={current.school} />
-                  </div>
+                    <div className="flashcard__facts">
+                      <Fact label="身高" value={current.height} />
+                      <Fact label="体重" value={current.weight} />
+                      <Fact label="生日" value={current.born} />
+                      <Fact label="选秀" value={current.draft} />
+                      <Fact label="球龄" value={current.experience} />
+                      <Fact label="学校" value={current.school} />
+                    </div>
 
-                  <div className="flashcard__awards">
-                    <span>{current.awardsTitle}</span>
-                    <ul>
-                      {current.awards.slice(0, 4).map((award) => (
-                        <li key={award}>{award}</li>
-                      ))}
-                    </ul>
-                  </div>
+                    <div className="flashcard__awards">
+                      <span>{current.awardsTitle}</span>
+                      <ul>
+                        {current.awards.slice(0, 4).map((award) => (
+                          <li key={award}>{award}</li>
+                        ))}
+                      </ul>
+                    </div>
 
-                  <p className="flashcard__bio">{current.bio}</p>
+                    <p className="flashcard__bio">{current.bio}</p>
+                  </div>
 
                   <div className="flashcard__back-bottom">
                     <button
