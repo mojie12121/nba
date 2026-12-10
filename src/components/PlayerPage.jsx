@@ -311,6 +311,9 @@ export default function PlayerPage({ id, favorite, onFavorite }) {
           返回球员索引
         </a>
         <div className="profile-page__actions">
+          <a className="profile-share" href={`#compare/${encodeURIComponent(player.id)}`}>
+            对比球员
+          </a>
           <button className="profile-share" onClick={share} type="button">
             {shareState || '分享球员页'}
           </button>

@@ -15,6 +15,7 @@ import {
   XIcon,
 } from './components/Icons'
 import IndexRow from './components/IndexRow'
+import ComparePage from './components/ComparePage'
 import PlayerCardGame from './components/PlayerCardGame'
 import PlayerPage from './components/PlayerPage'
 import PlayerPortrait from './components/PlayerPortrait'
@@ -101,6 +102,7 @@ const routeTitles = {
   leaders: '联盟数据榜 | HARDWOOD',
   teams: '球队档案 | HARDWOOD',
   team: '球队档案 | HARDWOOD',
+  compare: '球员对比 | HARDWOOD',
   cards: '球员卡自测 | HARDWOOD',
 }
 
@@ -119,6 +121,9 @@ function parseRoute() {
   }
   if (head === 'team' && rest.length) {
     return { name: 'team', code: decodeURIComponent(rest.join('/')).toUpperCase() }
+  }
+  if (head === 'compare') {
+    return { name: 'compare', ids: rest.filter(Boolean).map((id) => decodeURIComponent(id)) }
   }
   if (head === 'index' || head === 'leaders' || head === 'cards' || head === 'teams') {
     return { name: head }
@@ -226,7 +231,11 @@ export default function App() {
   const favoriteSet = useMemo(() => new Set(favorites), [favorites])
   const featuredPlayer = players[0] ?? null
   const activeRoute =
-    route.name === 'player' ? 'index' : route.name === 'team' ? 'teams' : route.name
+    route.name === 'player' || route.name === 'compare'
+      ? 'index'
+      : route.name === 'team'
+        ? 'teams'
+        : route.name
 
   const teamOptions = useMemo(() => {
     const map = new Map()
@@ -690,6 +699,10 @@ export default function App() {
                 <span className="page-head__count">
                   <b>{filteredPlayers.length}</b> / {players.length} 位
                 </span>
+                <a className="section-head__link" href="#compare">
+                  球员对比
+                  <ArrowUpRightIcon size={16} />
+                </a>
               </div>
             </header>
 
@@ -902,6 +915,8 @@ export default function App() {
         )}
 
         {route.name === 'cards' && <CardsRoute onOpenPlayer={openPlayer} />}
+
+        {route.name === 'compare' && <ComparePage ids={route.ids} players={players} />}
 
         {route.name === 'leaders' && (
           <section className="leaders page-view">
