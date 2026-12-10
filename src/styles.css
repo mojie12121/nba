@@ -5254,3 +5254,22 @@ main {
     padding: 14px;
   }
 }
+
+/* 球员详情页：头图等比完整显示，避免 cover 裁成局部大头 */
+.profile-page .profile-media__photo {
+  top: 72px;
+  bottom: auto;
+  left: 50%;
+  width: min(78%, 400px);
+  height: auto;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 980px) {
+  .profile-page .profile-media__photo {
+    top: 48px;
+    width: min(86%, 360px);
+  }
+}
