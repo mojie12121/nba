@@ -213,6 +213,7 @@ export default function App() {
   const [position, setPosition] = useState('全部')
   const [teamFilter, setTeamFilter] = useState('全部')
   const [conference, setConference] = useState('全部')
+  const [minGames, setMinGames] = useState('全部')
   const [sortBy, setSortBy] = useState('rating')
   const [favorites, setFavorites] = useState(readFavorites)
   const [theme, setTheme] = useState(readTheme)
@@ -246,6 +247,7 @@ export default function App() {
         player.positionGroup === position
       const matchesTeam = teamFilter === '全部' || player.teamCode === teamFilter
       const matchesConference = conference === '全部' || player.conference === conference
+      const matchesGames = minGames === '全部' || player.stats.gp >= Number(minGames)
       const haystack = [
         player.name,
         player.enName,
@@ -262,12 +264,13 @@ export default function App() {
         matchesPosition &&
         matchesTeam &&
         matchesConference &&
+        matchesGames &&
         (!normalizedQuery || haystack.includes(normalizedQuery))
       )
     })
 
     return sortPlayers(result, sortBy)
-  }, [conference, favoriteSet, players, position, query, sortBy, teamFilter])
+  }, [conference, favoriteSet, minGames, players, position, query, sortBy, teamFilter])
 
   const leaders = useMemo(
     () =>
@@ -379,6 +382,7 @@ export default function App() {
     setPosition('已收藏')
     setTeamFilter('全部')
     setConference('全部')
+    setMinGames('全部')
     if (route.name !== 'index') {
       window.location.hash = 'index'
     }
@@ -389,6 +393,7 @@ export default function App() {
     setPosition('全部')
     setTeamFilter('全部')
     setConference('全部')
+    setMinGames('全部')
     setSortBy('rating')
   }
 
@@ -756,6 +761,20 @@ export default function App() {
                   </label>
 
                   <label className="sort">
+                    <span>出场</span>
+                    <select
+                      aria-label="按最低出场数筛选"
+                      onChange={(event) => setMinGames(event.target.value)}
+                      value={minGames}
+                    >
+                      <option value="全部">全部出场</option>
+                      <option value="5">至少 5 场</option>
+                      <option value="10">至少 10 场</option>
+                      <option value="20">至少 20 场</option>
+                    </select>
+                  </label>
+
+                  <label className="sort">
                     <span>排序</span>
                     <select
                       aria-label="球员排序方式"
@@ -793,7 +812,7 @@ export default function App() {
               </div>
             </div>
 
-            {(query || position !== '全部' || teamFilter !== '全部' || conference !== '全部') && (
+            {(query || position !== '全部' || teamFilter !== '全部' || conference !== '全部' || minGames !== '全部') && (
               <div className="active-filters">
                 <span>当前筛选</span>
                 {query && (
@@ -817,6 +836,12 @@ export default function App() {
                 {conference !== '全部' && (
                   <button onClick={() => setConference('全部')} type="button">
                     {conference}
+                    <XIcon size={12} />
+                  </button>
+                )}
+                {minGames !== '全部' && (
+                  <button onClick={() => setMinGames('全部')} type="button">
+                    至少 {minGames} 场
                     <XIcon size={12} />
                   </button>
                 )}
