@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shapePlayers, toCardEntry, toIndexEntry } from './shape-players'
+import { normalizeSeasonRows, shapePlayers, toCardEntry, toIndexEntry } from './shape-players'
 
 function rawPlayer(overrides = {}) {
   return {
@@ -59,6 +59,37 @@ function rawPlayer(overrides = {}) {
   }
 }
 
+describe('normalizeSeasonRows', () => {
+  it('prefers the source summary row when a traded season has one', () => {
+    const rows = normalizeSeasonRows([
+      { season: '2020', team: '勇士', gp: 30, ppg: 20 },
+      { season: '2020', team: '汇总', gp: 30, ppg: 19.5 },
+    ])
+    expect(rows).toEqual([{ season: '2020', team: '汇总', gp: 30, ppg: 19.5 }])
+  })
+
+  it('combines split team rows into one game-weighted season', () => {
+    const rows = normalizeSeasonRows([
+      { season: '2020', team: '魔术', gp: 30, gs: 30, min: 30, ppg: 20, rpg: 5, apg: 4, fg: 40, three: 30, ft: 70 },
+      { season: '2020', team: '掘金', gp: 10, gs: 0, min: 20, ppg: 10, rpg: 2, apg: 2, fg: 50, three: null, ft: 80 },
+      { season: '2019', team: '魔术', gp: 82, ppg: 18 },
+    ])
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatchObject({
+      season: '2020',
+      team: '汇总',
+      gp: 40,
+      gs: 30,
+      min: 27.5,
+      ppg: 17.5,
+      rpg: 4.3,
+      fg: 42.5,
+      three: 30,
+    })
+    expect(rows[1]).toMatchObject({ season: '2019', team: '魔术' })
+  })
+})
+
 describe('shapePlayers', () => {
   it('derives a season label, rating and display fields', () => {
     const { players, seasonLabel } = shapePlayers([rawPlayer()])
@@ -67,6 +98,19 @@ describe('shapePlayers', () => {
     expect(players[0].rating).toBeGreaterThan(60)
     expect(players[0].name).toBe('测试·球员')
     expect(players[0].stats.fga).toBe(18)
+  })
+
+  it('deduplicates traded seasons in shaped player records', () => {
+    const traded = rawPlayer({
+      seasons: [
+        { season: '2026', team: '勇士', gp: 10, ppg: 20 },
+        { season: '2026', team: '汇总', gp: 10, ppg: 19 },
+        { season: '2025', team: '勇士', gp: 60, ppg: 18 },
+      ],
+    })
+    const { players } = shapePlayers([traded])
+    expect(players[0].seasons).toHaveLength(2)
+    expect(players[0].seasons.filter((row) => row.season === '2026')).toHaveLength(1)
   })
 
   it('marks stale career data instead of showing it as complete', () => {

@@ -369,7 +369,11 @@ export default function PlayerPage({ id, favorite, onFavorite }) {
           </h1>
           <p className="profile-cn-name">
             <span className="profile-cn-name__en">{player.enName}</span>
-            <span>{player.team}</span>
+            <span>
+              <a className="profile-team-link" href={`#team/${player.teamCode}`}>
+                {player.team}
+              </a>
+            </span>
             <span>{player.teamEn}</span>
             <span>{player.position}</span>
           </p>

@@ -113,6 +113,53 @@ function makeSeasonFacts(player, seasonLabel) {
   ]
 }
 
+const weightedMean = (rows, key) => {
+  const values = rows.filter((row) => Number.isFinite(row[key]))
+  if (!values.length) return null
+  const games = values.reduce((sum, row) => sum + (row.gp || 0), 0)
+  const weight = (row) => (games > 0 ? row.gp || 0 : 1)
+  const total = games > 0 ? games : values.length
+  const mean = values.reduce((sum, row) => sum + row[key] * weight(row), 0) / total
+  return round1(mean)
+}
+
+function combineSeasonRows(rows) {
+  const games = rows.reduce((sum, row) => sum + (row.gp || 0), 0)
+  const starts = rows.reduce((sum, row) => sum + (row.gs || 0), 0)
+  return {
+    season: rows[0].season,
+    team: '汇总',
+    gp: games,
+    gs: starts,
+    min: weightedMean(rows, 'min'),
+    ppg: weightedMean(rows, 'ppg'),
+    rpg: weightedMean(rows, 'rpg'),
+    apg: weightedMean(rows, 'apg'),
+    fg: weightedMean(rows, 'fg'),
+    three: weightedMean(rows, 'three'),
+    ft: weightedMean(rows, 'ft'),
+  }
+}
+
+/**
+ * 上游逐赛季表在球员换队时可能同时给出分队行和“汇总”行，也可能只给分队行。
+ * 统一收敛为每个赛季一行，避免表格重复或重复累计出场数。
+ */
+export function normalizeSeasonRows(rows = []) {
+  const groups = new Map()
+  for (const row of rows) {
+    if (!row?.season) continue
+    const key = String(row.season)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(row)
+  }
+
+  return [...groups.values()].map((group) => {
+    if (group.length === 1) return group[0]
+    return group.find((row) => row.team === '汇总') ?? combineSeasonRows(group)
+  })
+}
+
 export function seasonYears(dataset) {
   const latestSeasonYear =
     Math.max(
@@ -151,8 +198,10 @@ export function shapePlayers(dataset, editorialPlayers = []) {
     const editorial = editorialById.get(raw.id)
     const meta = teamMeta[raw.teamCode] ?? {}
     const s = raw.stats && raw.stats.gp ? raw.stats : null
-    const seasonGames = (raw.seasons ?? []).reduce((sum, row) => sum + (row.gp || 0), 0)
-    const playerLatestSeason = (raw.seasons ?? []).reduce(
+    const seasons = normalizeSeasonRows(raw.seasons)
+    const playoffSeasons = normalizeSeasonRows(raw.playoffSeasons)
+    const seasonGames = seasons.reduce((sum, row) => sum + (row.gp || 0), 0)
+    const playerLatestSeason = seasons.reduce(
       (latest, row) => Math.max(latest, Number(row.season) || 0),
       0
     )
@@ -208,8 +257,8 @@ export function shapePlayers(dataset, editorialPlayers = []) {
       },
       career: c,
       careerPlayoff: raw.careerPlayoff ?? null,
-      seasons: raw.seasons ?? [],
-      playoffSeasons: raw.playoffSeasons ?? [],
+      seasons,
+      playoffSeasons,
       skills: editorial?.skills ?? makeSkills(raw),
       awards: editorial?.awards?.length
         ? editorial.awards

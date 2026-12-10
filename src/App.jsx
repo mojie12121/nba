@@ -18,6 +18,7 @@ import IndexRow from './components/IndexRow'
 import PlayerCardGame from './components/PlayerCardGame'
 import PlayerPage from './components/PlayerPage'
 import PlayerPortrait from './components/PlayerPortrait'
+import TeamsPage, { TeamPage } from './components/TeamsPage'
 import { displayStat, sortPlayers } from './data/format'
 import { dataMeta, loadCards, loadIndex, seasonLabel, sortOptions } from './data/players'
 import { useAsync } from './data/useAsync'
@@ -57,6 +58,7 @@ const navItems = [
   { href: '#top', route: 'home', label: '首页', short: '首页', Icon: HomeIcon },
   { href: '#index', route: 'index', label: '球员索引', short: '索引', Icon: GridIcon },
   { href: '#leaders', route: 'leaders', label: '数据榜', short: '数据榜', Icon: ChartIcon },
+  { href: '#teams', route: 'teams', label: '球队', short: '球队', Icon: BasketballIcon },
   { href: '#cards', route: 'cards', label: '球员卡', short: '球员卡', Icon: CardsIcon },
 ]
 
@@ -97,6 +99,8 @@ const routeTitles = {
   home: 'HARDWOOD — NBA 球员资料库',
   index: '球员索引 | HARDWOOD',
   leaders: '联盟数据榜 | HARDWOOD',
+  teams: '球队档案 | HARDWOOD',
+  team: '球队档案 | HARDWOOD',
   cards: '球员卡自测 | HARDWOOD',
 }
 
@@ -113,7 +117,12 @@ function parseRoute() {
   if (head === 'player' && rest.length) {
     return { name: 'player', id: decodeURIComponent(rest.join('/')) }
   }
-  if (head === 'index' || head === 'leaders' || head === 'cards') return { name: head }
+  if (head === 'team' && rest.length) {
+    return { name: 'team', code: decodeURIComponent(rest.join('/')).toUpperCase() }
+  }
+  if (head === 'index' || head === 'leaders' || head === 'cards' || head === 'teams') {
+    return { name: head }
+  }
   if (head === 'about') return { name: 'home', anchor: 'about' }
   return { name: 'home' }
 }
@@ -215,7 +224,8 @@ export default function App() {
   const players = playerIndex ?? []
   const favoriteSet = useMemo(() => new Set(favorites), [favorites])
   const featuredPlayer = players[0] ?? null
-  const activeRoute = route.name === 'player' ? 'index' : route.name
+  const activeRoute =
+    route.name === 'player' ? 'index' : route.name === 'team' ? 'teams' : route.name
 
   const teamOptions = useMemo(() => {
     const map = new Map()
@@ -389,7 +399,7 @@ export default function App() {
 
   // 已在当前栏目时再次点击导航：回到页面顶部。
   function handleNavClick(event, item) {
-    if (item.route !== activeRoute || route.name === 'player') return
+    if (route.name !== item.route) return
     event.preventDefault()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -521,7 +531,11 @@ export default function App() {
                     </div>
                     <div>
                       <dt>支球队</dt>
-                      <dd>{new Set(players.map((player) => player.teamCode)).size}</dd>
+                      <dd>
+                        <a href="#teams">
+                          {new Set(players.map((player) => player.teamCode)).size}
+                        </a>
+                      </dd>
                     </div>
                     <div>
                       <dt>数据维度</dt>
@@ -848,6 +862,17 @@ export default function App() {
             favorite={favoriteSet.has(route.id)}
             id={route.id}
             onFavorite={toggleFavorite}
+          />
+        )}
+
+        {route.name === 'teams' && <TeamsPage players={players} />}
+
+        {route.name === 'team' && (
+          <TeamPage
+            code={route.code}
+            favoriteSet={favoriteSet}
+            onFavorite={toggleFavorite}
+            players={players}
           />
         )}
 
