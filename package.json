@@ -10,6 +10,7 @@
     "data:fetch": "node scripts/fetch-players.mjs",
     "data:ids": "node scripts/player-ids.mjs",
     "data:photos": "node scripts/fetch-photos.mjs",
+    "data:logos": "node scripts/fetch-team-logos.mjs",
     "data:photos:opt": "node scripts/optimize-photos.mjs",
     "data:build": "node scripts/build-data.mjs",
     "data:validate": "node scripts/validate.mjs",

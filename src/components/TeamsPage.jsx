@@ -6,6 +6,10 @@ import { ArrowUpRightIcon, ChevronLeftIcon } from './Icons'
 import IndexRow from './IndexRow'
 import PlayerPortrait from './PlayerPortrait'
 
+const LOGO_BASE = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`
+
 function groupTeams(teams) {
   return ['东部', '西部']
     .map((conference) => ({
@@ -23,8 +27,13 @@ function TeamCard({ team, players }) {
   return (
     <a className="team-card" href={`#team/${team.code}`} style={{ '--team': team.accent }}>
       <span className="team-card__head">
-        <span className="team-card__code">{team.code}</span>
-        <span className="team-card__conference">{team.conference}</span>
+        <span className="team-card__ident">
+          <span className="team-card__code">{team.code}</span>
+          <span className="team-card__conference">{team.conference}</span>
+        </span>
+        <span className="team-card__logo">
+          <img alt="" height="40" loading="lazy" src={`${LOGO_BASE}logos/${team.code}.svg`} width="40" />
+        </span>
       </span>
       <span className="team-card__name">
         <strong>{team.name}</strong>
