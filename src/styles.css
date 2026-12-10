@@ -5268,11 +5268,23 @@ main {
   transform: translateX(-50%);
 }
 
-/* 桌面端：左侧海报吸附视口，右侧内容正常滚动，避免左栏被长内容拉出大片留白 */
+/* 桌面端：右栏数据先跟随页面滚动走完，随后操作栏和整张卡片才离场 */
 @media (min-width: 981px) {
+  .profile-page .profile-stage__group {
+    position: sticky;
+    top: calc(var(--nav-h) + 26px);
+  }
+
+  .profile-page .profile-stage__range {
+    height: var(--stage-range, 0px);
+  }
+
   .profile-page .profile-modal {
-    align-items: start;
-    overflow: visible;
+    align-items: stretch;
+    height: min(860px, calc(100vh - var(--nav-h) - 110px));
+    min-height: 0;
+    overflow: hidden;
+    overflow: clip;
     background:
       linear-gradient(180deg, var(--photo-bg-1), var(--photo-bg-2)) left top / 40% 100%
         no-repeat,
@@ -5280,17 +5292,18 @@ main {
   }
 
   .profile-page .profile-content {
+    align-self: start;
     border-left: 1px solid var(--line);
   }
 
   .profile-page .profile-media {
-    position: sticky;
-    top: calc(var(--nav-h) + 16px);
-    align-self: start;
-    height: min(860px, calc(100vh - var(--nav-h) - 110px));
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    height: 100%;
     min-height: 0;
     border-right: 0;
-    border-radius: 28px 0 0 28px;
+    border-radius: 0;
   }
 
   .profile-page .profile-media__photo {

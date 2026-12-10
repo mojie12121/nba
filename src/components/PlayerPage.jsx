@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayPercent, displayStat, formatSeasonLabel } from '../data/format'
 import { dataMeta, loadPlayer, seasonLabel } from '../data/players'
 import { useAsync } from '../data/useAsync'
 import { ChevronLeftIcon, HeartIcon, SparkIcon } from './Icons'
 import PlayerPortrait from './PlayerPortrait'
+import useProfileStage from './useProfileStage'
 
 function StatValue({ player, statKey, label, percent = false }) {
   return (
@@ -237,6 +238,9 @@ function ProfileSkeleton() {
 export default function PlayerPage({ id, favorite, onFavorite }) {
   const { status, data: player, error, reload } = useAsync(() => loadPlayer(id), [id])
   const [shareState, setShareState] = useState('')
+  const stageRef = useRef(null)
+  const modalRef = useRef(null)
+  const contentRef = useRef(null)
 
   useEffect(() => {
     if (!player) return
@@ -249,6 +253,8 @@ export default function PlayerPage({ id, favorite, onFavorite }) {
       document.title = 'HARDWOOD — NBA 球员资料库'
     }
   }, [player])
+
+  useProfileStage(stageRef, modalRef, contentRef, status === 'success' && Boolean(player))
 
   async function share() {
     const url = window.location.href
@@ -305,175 +311,184 @@ export default function PlayerPage({ id, favorite, onFavorite }) {
 
   return (
     <section className="profile-page page-view">
-      <div className="profile-page__bar">
-        <a className="profile-back" href="#index">
-          <ChevronLeftIcon size={16} />
-          返回球员索引
-        </a>
-        <div className="profile-page__actions">
-          <a className="profile-share" href={`#compare/${encodeURIComponent(player.id)}`}>
-            对比球员
-          </a>
-          <button className="profile-share" onClick={share} type="button">
-            {shareState || '分享球员页'}
-          </button>
-          <button
-            aria-pressed={favorite}
-            className={`profile-save ${favorite ? 'is-saved' : ''}`}
-            onClick={() => onFavorite(player.id)}
-            type="button"
-          >
-            <HeartIcon filled={favorite} size={15} />
-            {favorite ? '已收藏' : '收藏球员'}
-          </button>
-        </div>
-      </div>
-
-      <article className="profile-modal" style={{ '--team': player.accent }}>
-        <aside className="profile-media">
-          <div className="profile-media__top">
-            <span>PLAYER PROFILE</span>
-            <span>
-              {player.teamCode} / {player.jersey} 号
-            </span>
-          </div>
-          <span aria-hidden="true" className="profile-media__number">
-            {String(player.jersey).padStart(2, '0')}
-          </span>
-          {/* 桌面海报会按高度裁切，sizes 指向 1040 档源图，避免浏览器选到 640 */}
-          <PlayerPortrait
-            className="profile-media__photo"
-            eager
-            player={player}
-            sizes="(max-width: 980px) 360px, 1080px"
-          />
-          <div className="profile-media__footer">
-            <span>{player.team}</span>
-            <span>图片来源 / NBA.com</span>
-          </div>
-        </aside>
-
-        <div className="profile-content">
-          <div className="profile-content__top">
-            <span className="eyebrow">
-              {player.teamCode} · {player.position} · {player.jersey} 号
-            </span>
-            {player.sample === 'low' && <span className="sample-note">小样本 / 评分仅供参考</span>}
-          </div>
-
-          <h1 className="profile-title">
-            {longName ? (
-              <>
-                {nameParts[0]}·<br />
-                {nameParts.slice(1).join('·')}
-              </>
-            ) : (
-              player.name
-            )}
-          </h1>
-          <p className="profile-cn-name">
-            <span className="profile-cn-name__en">{player.enName}</span>
-            <span>
-              <a className="profile-team-link" href={`#team/${player.teamCode}`}>
-                {player.team}
+      <div className="profile-stage" ref={stageRef}>
+        <div className="profile-stage__group">
+          <div className="profile-page__bar">
+            <a className="profile-back" href="#index">
+              <ChevronLeftIcon size={16} />
+              返回球员索引
+            </a>
+            <div className="profile-page__actions">
+              <a className="profile-share" href={`#compare/${encodeURIComponent(player.id)}`}>
+                对比球员
               </a>
-            </span>
-            <span>{player.teamEn}</span>
-            <span>{player.position}</span>
-          </p>
-
-          <blockquote className="profile-quote">{player.tagline}</blockquote>
-          <p className="profile-bio">{player.bio}</p>
-
-          <div className="profile-stats">
-            <StatValue label="场均得分" player={player} statKey="ppg" />
-            <StatValue label="场均篮板" player={player} statKey="rpg" />
-            <StatValue label="场均助攻" player={player} statKey="apg" />
-            <StatValue label="效率指数" player={player} statKey="per" />
-            <StatValue label="真实命中率" percent player={player} statKey="ts" />
-          </div>
-
-          <div className="profile-detail-grid">
-            <section className="profile-section">
-              <div className="profile-section__head">
-                <span>01</span>
-                <h3>球员资料</h3>
-              </div>
-              <dl className="profile-facts">
-                <div>
-                  <dt>身高</dt>
-                  <dd>{player.height}</dd>
-                </div>
-                <div>
-                  <dt>体重</dt>
-                  <dd>{player.weight}</dd>
-                </div>
-                <div>
-                  <dt>生日</dt>
-                  <dd>{player.born}</dd>
-                </div>
-                {player.birthplace && (
-                  <div>
-                    <dt>出生地</dt>
-                    <dd>{player.birthplace}</dd>
-                  </div>
-                )}
-                {player.school && (
-                  <div>
-                    <dt>学校</dt>
-                    <dd>{player.school}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>选秀</dt>
-                  <dd>{player.draft}</dd>
-                </div>
-                <div>
-                  <dt>球龄</dt>
-                  <dd>{player.experience || '—'}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="profile-section">
-              <div className="profile-section__head">
-                <span>02</span>
-                <h3>投篮表现</h3>
-              </div>
-              <div className="shooting-lines">
-                <ShootingRow label="投篮命中率" player={player} statKey="fg" value={player.stats.fg} />
-                <ShootingRow label="三分命中率" player={player} statKey="three" value={player.stats.three} />
-                <ShootingRow label="罚球命中率" player={player} statKey="ft" value={player.stats.ft} />
-              </div>
-              {player.sample === 'low' && (
-                <p className="profile-section__note">本赛季出场较少，命中率与效率指标波动较大。</p>
-              )}
-            </section>
-          </div>
-
-          <Skills skills={player.skills} />
-
-          <section className="profile-section profile-section--awards">
-            <div className="profile-section__head">
-              <span>03</span>
-              <h3>{player.awardsTitle}</h3>
+              <button className="profile-share" onClick={share} type="button">
+                {shareState || '分享球员页'}
+              </button>
+              <button
+                aria-pressed={favorite}
+                className={`profile-save ${favorite ? 'is-saved' : ''}`}
+                onClick={() => onFavorite(player.id)}
+                type="button"
+              >
+                <HeartIcon filled={favorite} size={15} />
+                {favorite ? '已收藏' : '收藏球员'}
+              </button>
             </div>
-            <ol className="profile-awards">
-              {player.awards.map((award) => (
-                <li key={award}>{award}</li>
-              ))}
-            </ol>
-          </section>
+          </div>
 
-          <SeasonTable player={player} />
+          <article
+            className="profile-modal"
+            ref={modalRef}
+            style={{ '--team': player.accent }}
+          >
+            <aside className="profile-media">
+              <div className="profile-media__top">
+                <span>PLAYER PROFILE</span>
+                <span>
+                  {player.teamCode} / {player.jersey} 号
+                </span>
+              </div>
+              <span aria-hidden="true" className="profile-media__number">
+                {String(player.jersey).padStart(2, '0')}
+              </span>
+              {/* 桌面海报会按高度裁切，sizes 指向 1040 档源图，避免浏览器选到 640 */}
+              <PlayerPortrait
+                className="profile-media__photo"
+                eager
+                player={player}
+                sizes="(max-width: 980px) 360px, 1080px"
+              />
+              <div className="profile-media__footer">
+                <span>{player.team}</span>
+                <span>图片来源 / NBA.com</span>
+              </div>
+            </aside>
 
-          <p className="profile-footnote">
-            数据为 {seasonLabel} NBA 常规赛统计，生涯数据来自同一数据源；共 {seasons.length} 个赛季记录。
-            「效率指数」为站内派生指标，不是 NBA 官方 PER。球员图片来源 NBA.com，数据生成于{' '}
-            {new Date(dataMeta.generatedAt).toLocaleDateString('zh-CN')}。
-          </p>
+            <div className="profile-content" ref={contentRef}>
+              <div className="profile-content__top">
+                <span className="eyebrow">
+                  {player.teamCode} · {player.position} · {player.jersey} 号
+                </span>
+                {player.sample === 'low' && <span className="sample-note">小样本 / 评分仅供参考</span>}
+              </div>
+
+              <h1 className="profile-title">
+                {longName ? (
+                  <>
+                    {nameParts[0]}·<br />
+                    {nameParts.slice(1).join('·')}
+                  </>
+                ) : (
+                  player.name
+                )}
+              </h1>
+              <p className="profile-cn-name">
+                <span className="profile-cn-name__en">{player.enName}</span>
+                <span>
+                  <a className="profile-team-link" href={`#team/${player.teamCode}`}>
+                    {player.team}
+                  </a>
+                </span>
+                <span>{player.teamEn}</span>
+                <span>{player.position}</span>
+              </p>
+
+              <blockquote className="profile-quote">{player.tagline}</blockquote>
+              <p className="profile-bio">{player.bio}</p>
+
+              <div className="profile-stats">
+                <StatValue label="场均得分" player={player} statKey="ppg" />
+                <StatValue label="场均篮板" player={player} statKey="rpg" />
+                <StatValue label="场均助攻" player={player} statKey="apg" />
+                <StatValue label="效率指数" player={player} statKey="per" />
+                <StatValue label="真实命中率" percent player={player} statKey="ts" />
+              </div>
+
+              <div className="profile-detail-grid">
+                <section className="profile-section">
+                  <div className="profile-section__head">
+                    <span>01</span>
+                    <h3>球员资料</h3>
+                  </div>
+                  <dl className="profile-facts">
+                    <div>
+                      <dt>身高</dt>
+                      <dd>{player.height}</dd>
+                    </div>
+                    <div>
+                      <dt>体重</dt>
+                      <dd>{player.weight}</dd>
+                    </div>
+                    <div>
+                      <dt>生日</dt>
+                      <dd>{player.born}</dd>
+                    </div>
+                    {player.birthplace && (
+                      <div>
+                        <dt>出生地</dt>
+                        <dd>{player.birthplace}</dd>
+                      </div>
+                    )}
+                    {player.school && (
+                      <div>
+                        <dt>学校</dt>
+                        <dd>{player.school}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>选秀</dt>
+                      <dd>{player.draft}</dd>
+                    </div>
+                    <div>
+                      <dt>球龄</dt>
+                      <dd>{player.experience || '—'}</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section className="profile-section">
+                  <div className="profile-section__head">
+                    <span>02</span>
+                    <h3>投篮表现</h3>
+                  </div>
+                  <div className="shooting-lines">
+                    <ShootingRow label="投篮命中率" player={player} statKey="fg" value={player.stats.fg} />
+                    <ShootingRow label="三分命中率" player={player} statKey="three" value={player.stats.three} />
+                    <ShootingRow label="罚球命中率" player={player} statKey="ft" value={player.stats.ft} />
+                  </div>
+                  {player.sample === 'low' && (
+                    <p className="profile-section__note">本赛季出场较少，命中率与效率指标波动较大。</p>
+                  )}
+                </section>
+              </div>
+
+              <Skills skills={player.skills} />
+
+              <section className="profile-section profile-section--awards">
+                <div className="profile-section__head">
+                  <span>03</span>
+                  <h3>{player.awardsTitle}</h3>
+                </div>
+                <ol className="profile-awards">
+                  {player.awards.map((award) => (
+                    <li key={award}>{award}</li>
+                  ))}
+                </ol>
+              </section>
+
+              <SeasonTable player={player} />
+
+              <p className="profile-footnote">
+                数据为 {seasonLabel} NBA 常规赛统计，生涯数据来自同一数据源；共 {seasons.length} 个赛季记录。
+                「效率指数」为站内派生指标，不是 NBA 官方 PER。球员图片来源 NBA.com，数据生成于{' '}
+                {new Date(dataMeta.generatedAt).toLocaleDateString('zh-CN')}。
+              </p>
+            </div>
+          </article>
         </div>
-      </article>
+        <div aria-hidden="true" className="profile-stage__range" />
+      </div>
 
       <a className="profile-next" href="#index">
         <span>继续浏览</span>
