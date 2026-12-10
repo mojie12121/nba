@@ -4565,27 +4565,10 @@ main {
   content: "";
 }
 
-.team-card::after {
-  position: absolute;
-  top: -40%;
-  right: -20%;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: var(--team-halo);
-  content: "";
-  opacity: 0;
-  transition: opacity 180ms ease;
-}
-
 .team-card:hover {
   border-color: var(--team-line);
   background: var(--panel-2);
   transform: translateY(-2px);
-}
-
-.team-card:hover::after {
-  opacity: 1;
 }
 
 .team-card__head {
